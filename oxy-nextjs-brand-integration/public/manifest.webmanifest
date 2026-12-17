@@ -1,0 +1,13 @@
+{
+  "name": "oxy — Learn • Build • Grow",
+  "short_name": "oxy",
+  "description": "Technology, AI, Cybersecurity, and Programming.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050c23",
+  "theme_color": "#07152f",
+  "icons": [
+    { "src": "/brand/oxy-pwa-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/brand/oxy-app-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

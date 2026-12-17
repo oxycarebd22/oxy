@@ -1,0 +1,21 @@
+# Article Brief
+
+- Site:
+- Working title:
+- Target reader:
+- Reader problem:
+- Search intent:
+- Main question:
+- Outline:
+- Original contribution:
+- Code/lab environment:
+- Safety considerations:
+- Primary sources:
+- Claims requiring fact-check:
+- Images/screenshots and license:
+- Author:
+- Technical reviewer:
+- Last reviewed:
+- Related internal links:
+- Disclosure, if applicable:
+- Editorial decision:

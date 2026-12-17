@@ -1,0 +1,23 @@
+:root {
+  --oxy-navy-950: #050c23;
+  --oxy-navy-900: #07152f;
+  --oxy-blue-700: #0757d8;
+  --oxy-blue-500: #168bff;
+  --oxy-cyan-400: #00d9f5;
+  --oxy-violet-500: #7c3cff;
+  --oxy-text: #f5f8ff;
+  --oxy-muted: #a9b8d2;
+  --oxy-gradient: linear-gradient(115deg, #00d9f5 0%, #168bff 52%, #7c3cff 100%);
+}
+
+* { box-sizing: border-box; }
+html { color-scheme: dark; }
+body { margin: 0; background: var(--oxy-navy-950); color: var(--oxy-text); }
+a { color: var(--oxy-cyan-400); }
+.oxy-gradient-text {
+  background: var(--oxy-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.oxy-container { width: min(1120px, calc(100% - 2rem)); margin-inline: auto; }
