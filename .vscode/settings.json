@@ -1,0 +1,15 @@
+{
+    "sqltools.connections": [
+        {
+            "ssh": "Disabled",
+            "previewLimit": 50,
+            "server": "localhost",
+            "port": 5432,
+            "driver": "PostgreSQL",
+            "name": "oxy",
+            "group": "oxy",
+            "database": "oxy",
+            "username": "oxy"
+        }
+    ]
+}
