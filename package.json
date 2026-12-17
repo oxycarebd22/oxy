@@ -1,0 +1,26 @@
+{
+  "name": "adsense-publishing-network",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Multi-site educational publishing platform for AdSense",
+  "scripts": {
+    "dev:api": "pnpm --filter api dev",
+    "dev:site-ai": "pnpm --filter site-ai dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "db:up": "docker compose -f services/api/infra/docker-compose.yml up -d",
+    "db:down": "docker compose -f services/api/infra/docker-compose.yml down",
+    "db:migrate": "pnpm --filter api migrate",
+    "db:seed": "pnpm --filter api seed"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "typescript": "^5.3.0"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=8.0.0"
+  },
+  "packageManager": "pnpm@8.15.0"
+}
