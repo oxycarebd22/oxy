@@ -1,4 +1,5 @@
-import { Metadata } from "next";
+"use client";
+
 import { AdminLayout } from "@/app/admin/layout";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -8,19 +9,109 @@ import type { ArticleAdmin, Category, Author } from "@/lib/types";
 import { Plus, FileText, Users, BookOpen, Image as ImageIcon, ChevronRight, Clock, Calendar, Eye, Edit, Trash2, MoreVertical } from "lucide-react";
 import Link from "next/link";
 import { formatDate, formatRelativeTime } from "@/lib/utils";
+import { useEffect, useState } from "react";
 
-export const metadata: Metadata = {
-  title: "Dashboard",
-  description: "Admin dashboard overview",
-};
+export default function DashboardPage() {
+  const [recentArticles, setRecentArticles] = useState<ArticleAdmin[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [authors, setAuthors] = useState<Author[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-interface DashboardPageProps {
-  recentArticles: ArticleAdmin[];
-  categories: Category[];
-  authors: Author[];
-}
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        setLoading(true);
+        const [articles, categoriesData, authorsData] = await Promise.all([
+          getAdminArticles({ page_size: 5 }),
+          getAdminCategories(),
+          getAdminAuthors(),
+        ]);
+        setRecentArticles(articles.items);
+        setCategories(categoriesData);
+        setAuthors(authorsData);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to load dashboard data");
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchData();
+  }, []);
 
-export default function DashboardPage({ recentArticles, categories, authors }: DashboardPageProps) {
+  if (loading) {
+    return (
+      <AdminLayout>
+        <div className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h1 className="text-3xl font-bold">Dashboard</h1>
+              <p className="text-oxy-muted mt-1">Loading...</p>
+            </div>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Card>
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-oxy-muted">Articles</p>
+                  <p className="text-3xl font-bold mt-1">-</p>
+                </div>
+                <div className="h-12 w-12 rounded-xl bg-oxy-blue-600/20 flex items-center justify-center">
+                  <FileText className="h-6 w-6 text-oxy-blue-400" />
+                </div>
+              </div>
+            </Card>
+            <Card>
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-oxy-muted">Categories</p>
+                  <p className="text-3xl font-bold mt-1">-</p>
+                </div>
+                <div className="h-12 w-12 rounded-xl bg-oxy-cyan-600/20 flex items-center justify-center">
+                  <BookOpen className="h-6 w-6 text-oxy-cyan-400" />
+                </div>
+              </div>
+            </Card>
+            <Card>
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-oxy-muted">Authors</p>
+                  <p className="text-3xl font-bold mt-1">-</p>
+                </div>
+                <div className="h-12 w-12 rounded-xl bg-oxy-violet-600/20 flex items-center justify-center">
+                  <Users className="h-6 w-6 text-oxy-violet-400" />
+                </div>
+              </div>
+            </Card>
+            <Card>
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-oxy-muted">Media</p>
+                  <p className="text-3xl font-bold mt-1">-</p>
+                </div>
+                <div className="h-12 w-12 rounded-xl bg-yellow-600/20 flex items-center justify-center">
+                  <ImageIcon className="h-6 w-6 text-yellow-400" />
+                </div>
+              </div>
+            </Card>
+          </div>
+        </div>
+      </AdminLayout>
+    );
+  }
+
+  if (error) {
+    return (
+      <AdminLayout>
+        <div className="space-y-6">
+          <div className="p-4 rounded-lg bg-red-600/20 border border-red-600/30 text-red-300" role="alert">
+            {error}
+          </div>
+        </div>
+      </AdminLayout>
+    );
+  }
+
   const stats = [
     { label: "Articles", value: recentArticles.length.toString(), icon: FileText, color: "text-oxy-blue-400", bg: "bg-oxy-blue-600/20" },
     { label: "Categories", value: categories.length.toString(), icon: BookOpen, color: "text-oxy-cyan-400", bg: "bg-oxy-cyan-600/20" },
@@ -42,12 +133,10 @@ export default function DashboardPage({ recentArticles, categories, authors }: D
             <p className="text-oxy-muted mt-1">Welcome back! Here's an overview of your content.</p>
           </div>
           <div className="flex gap-3">
-            <Button asChild>
-              <Link href="/admin/articles/new">
-                <Plus className="h-4 w-4 mr-2" />
-                New Article
-              </Link>
-            </Button>
+            <Link href="/admin/articles/new" className="btn-primary">
+              <Plus className="h-4 w-4 mr-2" />
+              New Article
+            </Link>
           </div>
         </div>
 
@@ -71,14 +160,14 @@ export default function DashboardPage({ recentArticles, categories, authors }: D
           <Card>
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-xl font-semibold">Recent Articles</h2>
-              <Button variant="ghost" asChild size="sm">
-                <Link href="/admin/articles">View All <ChevronRight className="h-4 w-4 ml-1" /></Link>
-              </Button>
+              <Link href="/admin/articles" className="btn-ghost btn-sm">
+                View All <ChevronRight className="h-4 w-4 ml-1" />
+              </Link>
             </div>
 
             {recentArticles.length > 0 ? (
               <div className="space-y-4">
-                {recentArticles.slice(0, 5).map((article) => (
+                {recentArticles.map((article) => (
                   <Link
                     key={article.id}
                     href={`/admin/articles/${article.id}`}
@@ -105,9 +194,10 @@ export default function DashboardPage({ recentArticles, categories, authors }: D
                 <FileText className="h-12 w-12 mx-auto text-oxy-muted mb-4" />
                 <h3 className="font-semibold mb-2">No articles yet</h3>
                 <p className="text-oxy-muted mb-4">Create your first article to get started</p>
-                <Button asChild>
-                  <Link href="/admin/articles/new">Create Article</Link>
-                </Button>
+                <Link href="/admin/articles/new" className="btn-primary">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Create Article
+                </Link>
               </div>
             )}
           </Card>
@@ -141,30 +231,22 @@ export default function DashboardPage({ recentArticles, categories, authors }: D
               <h2 className="text-xl font-semibold">Quick Actions</h2>
             </div>
             <div className="space-y-3">
-              <Button variant="secondary" asChild className="w-full justify-start">
-                <Link href="/admin/articles/new">
-                  <Plus className="h-4 w-4 mr-2" />
-                  Write New Article
-                </Link>
-              </Button>
-              <Button variant="secondary" asChild className="w-full justify-start">
-                <Link href="/admin/categories/new">
-                  <BookOpen className="h-4 w-4 mr-2" />
-                  Add Category
-                </Link>
-              </Button>
-              <Button variant="secondary" asChild className="w-full justify-start">
-                <Link href="/admin/authors/new">
-                  <Users className="h-4 w-4 mr-2" />
-                  Add Author
-                </Link>
-              </Button>
-              <Button variant="secondary" asChild className="w-full justify-start">
-                <Link href="/admin/media">
-                  <ImageIcon className="h-4 w-4 mr-2" />
-                  Upload Media
-                </Link>
-              </Button>
+              <Link href="/admin/articles/new" className="btn-secondary w-full justify-start">
+                <Plus className="h-4 w-4 mr-2" />
+                Write New Article
+              </Link>
+              <Link href="/admin/categories/new" className="btn-secondary w-full justify-start">
+                <BookOpen className="h-4 w-4 mr-2" />
+                Add Category
+              </Link>
+              <Link href="/admin/authors/new" className="btn-secondary w-full justify-start">
+                <Users className="h-4 w-4 mr-2" />
+                Add Author
+              </Link>
+              <Link href="/admin/media" className="btn-secondary w-full justify-start">
+                <ImageIcon className="h-4 w-4 mr-2" />
+                Upload Media
+              </Link>
             </div>
           </Card>
 
@@ -184,9 +266,9 @@ export default function DashboardPage({ recentArticles, categories, authors }: D
                 </Link>
               ))}
               {categories.length > 8 && (
-                <Button variant="ghost" asChild className="w-full justify-center">
-                  <Link href="/admin/categories">View All <ChevronRight className="h-4 w-4 ml-1" /></Link>
-                </Button>
+                <Link href="/admin/categories" className="btn-ghost w-full justify-center">
+                  View All <ChevronRight className="h-4 w-4 ml-1" />
+                </Link>
               )}
             </div>
           </Card>
@@ -209,9 +291,9 @@ export default function DashboardPage({ recentArticles, categories, authors }: D
                 </Link>
               ))}
               {authors.length > 8 && (
-                <Button variant="ghost" asChild className="w-full justify-center">
-                  <Link href="/admin/authors">View All <ChevronRight className="h-4 w-4 ml-1" /></Link>
-                </Button>
+                <Link href="/admin/authors" className="btn-ghost w-full justify-center">
+                  View All <ChevronRight className="h-4 w-4 ml-1" />
+                </Link>
               )}
             </div>
           </Card>
@@ -220,3 +302,5 @@ export default function DashboardPage({ recentArticles, categories, authors }: D
     </AdminLayout>
   );
 }
+
+import { cn } from "@/lib/utils";

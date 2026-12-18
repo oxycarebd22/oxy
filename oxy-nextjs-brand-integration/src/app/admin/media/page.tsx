@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Badge } from "@/components/ui/Badge";
+import { Select } from "@/components/ui/Select";
 import { getMedia, deleteMedia } from "@/lib/services";
 import type { MediaItem, PaginatedResponse } from "@/lib/types";
 import { Plus, Image, Video, FileText, Music, Trash2, ChevronLeft, ChevronRight, Download, Search, Filter, MoreVertical } from "lucide-react";
@@ -57,64 +58,6 @@ export default function AdminMediaPage() {
     }
   };
 
-  const handleUpload = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!selectedFile) {
-      setUploadError("Please select a file");
-      return;
-    }
-
-    setUploading(true);
-    setUploadError("");
-    setUploadProgress(0);
-
-    try {
-      const formData = new FormData();
-      formData.append("file", selectedFile);
-      if (altText) formData.append("alt_text", altText);
-      if (caption) formData.append("caption", caption);
-      if (articleId) formData.append("article_id", articleId);
-
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/media/upload`, {
-        method: "POST",
-        headers: {
-          "X-Site-Key": process.env.NEXT_PUBLIC_SITE_KEY ?? "ai-tech",
-          Authorization: `Bearer ${localStorage.getItem("access_token")}`,
-        },
-        body: formData,
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ detail: "Upload failed" }));
-        throw new Error(errorData.detail ?? `HTTP ${response.status}`);
-      }
-
-      setShowUpload(false);
-      setSelectedFile(null);
-      setAltText("");
-      setCaption("");
-      setArticleId("");
-      const data = await getMedia();
-      setMedia(data);
-    } catch (err) {
-      setUploadError(err instanceof Error ? err.message : "Upload failed");
-    } finally {
-      setUploading(false);
-      setUploadProgress(0);
-    }
-  };
-
-  const handleDelete = async (id: number) => {
-    if (!confirm("Delete this media file? This cannot be undone.")) return;
-    try {
-      await deleteMedia(id);
-      const data = await getMedia();
-      setMedia(data);
-    } catch (err) {
-      alert(err instanceof Error ? err.message : "Delete failed");
-    }
-  };
-
   if (loading) {
     return (
       <AdminLayout>
@@ -151,14 +94,6 @@ export default function AdminMediaPage() {
     return <AdminLayout><div>No data</div></AdminLayout>;
   }
 
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setSelectedFile(file);
-      setUploadError("");
-    }
-  };
-
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedFile) {
@@ -203,17 +138,6 @@ export default function AdminMediaPage() {
     } finally {
       setUploading(false);
       setUploadProgress(0);
-    }
-  };
-
-  const handleDelete = async (id: number) => {
-    if (!confirm("Delete this media file? This cannot be undone.")) return;
-    try {
-      await deleteMedia(id);
-      const data = await getMedia();
-      setMedia(data);
-    } catch (err) {
-      alert(err instanceof Error ? err.message : "Delete failed");
     }
   };
 

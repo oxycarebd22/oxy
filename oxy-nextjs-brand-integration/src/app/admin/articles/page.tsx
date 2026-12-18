@@ -125,12 +125,10 @@ export default function AdminArticlesPage() {
               {articles.total} article{articles.total !== 1 ? "s" : ""} total
             </p>
           </div>
-          <Button asChild>
-            <Link href="/admin/articles/new">
-              <Plus className="h-4 w-4 mr-2" />
-              New Article
-            </Link>
-          </Button>
+          <Link href="/admin/articles/new" className="btn-primary">
+            <Plus className="h-4 w-4 mr-2" />
+            New Article
+          </Link>
         </div>
 
         <Card>

@@ -26,7 +26,17 @@ interface HomePageProps {
   categories: Category[];
 }
 
-export default function HomePage({ site, featuredArticles, latestArticles, categories }: HomePageProps) {
+export default async function HomePage() {
+  const [site, featuredArticlesData, latestArticlesData, categories] = await Promise.all([
+    getSite(),
+    getArticles({ featured: true, page_size: 3 }),
+    getArticles({ page_size: 6 }),
+    getCategories(),
+  ]);
+
+  const featuredArticles = featuredArticlesData.items;
+  const latestArticles = latestArticlesData.items;
+
   const stats = [
     { icon: BookOpen, label: "Articles", value: "50+" },
     { icon: Code, label: "Categories", value: categories.length.toString() },

@@ -12,12 +12,12 @@ export const metadata: Metadata = {
   description: "Meet the writers behind oxy articles. Experts in Technology, AI, Cybersecurity, and Programming.",
 };
 
-interface AuthorsPageProps {
-  site: Site;
-  authors: Author[];
-}
+export default async function AuthorsPage() {
+  const [site, authors] = await Promise.all([
+    getSite(),
+    getAuthors(),
+  ]);
 
-export default function AuthorsPage({ site, authors }: AuthorsPageProps) {
   return (
     <MainLayout>
       <BreadcrumbJsonLd
@@ -29,6 +29,16 @@ export default function AuthorsPage({ site, authors }: AuthorsPageProps) {
 
       <section className="py-12 lg:py-16 border-b border-oxy-border">
         <div className="oxy-container">
+          <nav className="mb-8" aria-label="Breadcrumb">
+            <ol className="flex items-center gap-2 text-sm text-oxy-muted">
+              <li className="flex items-center gap-2">
+                <Link href="/" className="hover:text-oxy-cyan-400">Home</Link>
+                <ChevronLeft className="h-4 w-4" />
+              </li>
+              <li className="text-oxy-text font-medium" aria-current="page">Authors</li>
+            </ol>
+          </nav>
+
           <h1 className="text-3xl sm:text-4xl font-bold mb-4">Authors</h1>
           <p className="text-oxy-muted max-w-2xl">
             Our team of developers, engineers, and security researchers sharing practical knowledge.
@@ -72,5 +82,3 @@ export default function AuthorsPage({ site, authors }: AuthorsPageProps) {
     </MainLayout>
   );
 }
-
-import Image from "next/image";

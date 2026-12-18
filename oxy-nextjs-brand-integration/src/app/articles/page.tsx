@@ -1,4 +1,5 @@
-import { Metadata } from "next";
+"use client";
+
 import { MainLayout } from "@/components/layout/MainLayout";
 import { ArticleCard } from "@/components/article/ArticleCard";
 import { Button } from "@/components/ui/Button";
@@ -8,28 +9,79 @@ import type { Site, Category, ArticleSummary, PaginatedResponse } from "@/lib/ty
 import { ChevronLeft, ChevronRight, Filter, X } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 
-interface ArticlesPageProps {
-  site: Site;
-  articles: PaginatedResponse<ArticleSummary>;
-  categories: Category[];
-  searchParams: {
-    category_slug?: string;
-    author_slug?: string;
-    tag_slug?: string;
-    featured?: string;
-    page?: string;
-  };
-}
+export default function ArticlesPage() {
+  const searchParams = useSearchParams();
+  const [site, setSite] = useState<Site | null>(null);
+  const [articles, setArticles] = useState<PaginatedResponse<ArticleSummary> | null>(null);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-export const metadata: Metadata = {
-  title: "Articles",
-  description: "Browse all articles on Technology, AI, Cybersecurity, and Programming.",
-};
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        setLoading(true);
+        const [siteData, articlesData, categoriesData] = await Promise.all([
+          getSite(),
+          getArticles({
+            category_slug: searchParams.get("category_slug") || undefined,
+            author_slug: searchParams.get("author_slug") || undefined,
+            tag_slug: searchParams.get("tag_slug") || undefined,
+            featured: searchParams.get("featured") || undefined,
+            page: searchParams.get("page") ? parseInt(searchParams.get("page")!) : undefined,
+          }),
+          getCategories(),
+        ]);
+        setSite(siteData);
+        setArticles(articlesData);
+        setCategories(categoriesData);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to load data");
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchData();
+  }, [searchParams.toString()]);
 
-export default function ArticlesPage({ site, articles, categories, searchParams }: ArticlesPageProps) {
-  const currentPage = parseInt(searchParams.page || "1", 10);
-  const hasFilters = searchParams.category_slug || searchParams.author_slug || searchParams.tag_slug || searchParams.featured;
+  if (loading) {
+    return (
+      <MainLayout>
+        <BreadcrumbJsonLd
+          items={[
+            { name: "Home", url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000" },
+            { name: "Articles", url: `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"}/articles` },
+          ]}
+        />
+        <div className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h1 className="text-3xl font-bold">Articles</h1>
+              <p className="text-oxy-muted mt-1">Loading...</p>
+            </div>
+          </div>
+        </div>
+      </MainLayout>
+    );
+  }
+
+  if (error) {
+    return (
+      <MainLayout>
+        <div className="p-4 rounded-lg bg-red-600/20 border border-red-600/30 text-red-300" role="alert">
+          {error}
+        </div>
+      </MainLayout>
+    );
+  }
+
+  if (!site || !articles) {
+    return <MainLayout><div>No data</div></MainLayout>;
+  }
+
+  const currentPage = parseInt(new URLSearchParams(window.location.search).get("page") || "1", 10);
 
   const buildUrl = (params: Record<string, string | undefined>) => {
     const sp = new URLSearchParams();
@@ -65,8 +117,8 @@ export default function ArticlesPage({ site, articles, categories, searchParams 
               <select
                 id="category-filter"
                 className="input py-2 pr-10 min-w-[200px]"
-                onChange={(e) => window.location.href = buildUrl({ ...searchParams, category_slug: e.target.value || undefined, page: undefined })}
-                value={searchParams.category_slug || ""}
+                onChange={(e) => window.location.href = buildUrl({ ...Object.fromEntries(new URLSearchParams(window.location.search)), category_slug: e.target.value || undefined, page: undefined })}
+                value={new URLSearchParams(window.location.search).get("category_slug") || ""}
               >
                 <option value="">All Categories</option>
                 {categories.map((cat) => (
@@ -74,7 +126,7 @@ export default function ArticlesPage({ site, articles, categories, searchParams 
                 ))}
               </select>
 
-              {hasFilters && (
+              {(new URLSearchParams(window.location.search).get("category_slug") || new URLSearchParams(window.location.search).get("author_slug") || new URLSearchParams(window.location.search).get("tag_slug") || new URLSearchParams(window.location.search).get("featured")) && (
                 <Button variant="ghost" size="sm" onClick={() => window.location.href = "/articles"}>
                   <X className="h-4 w-4 mr-1" />
                   Clear Filters
@@ -101,7 +153,7 @@ export default function ArticlesPage({ site, articles, categories, searchParams 
                     variant="secondary"
                     size="sm"
                     disabled={currentPage === 1}
-                    onClick={() => window.location.href = buildUrl({ ...searchParams, page: (currentPage - 1).toString() })}
+                    onClick={() => window.location.href = buildUrl({ ...Object.fromEntries(new URLSearchParams(window.location.search)), page: (currentPage - 1).toString() })}
                     aria-label="Previous page"
                   >
                     <ChevronLeft className="h-4 w-4" />
@@ -124,7 +176,7 @@ export default function ArticlesPage({ site, articles, categories, searchParams 
                             <Button
                               variant={page === currentPage ? "primary" : "ghost"}
                               size="sm"
-                              onClick={() => window.location.href = buildUrl({ ...searchParams, page: page.toString() })}
+                              onClick={() => window.location.href = buildUrl({ ...Object.fromEntries(new URLSearchParams(window.location.search)), page: page.toString() })}
                               aria-label={`Page ${page}`}
                               aria-current={page === currentPage ? "page" : undefined}
                             >
@@ -139,7 +191,7 @@ export default function ArticlesPage({ site, articles, categories, searchParams 
                     variant="secondary"
                     size="sm"
                     disabled={currentPage === articles.pages}
-                    onClick={() => window.location.href = buildUrl({ ...searchParams, page: (currentPage + 1).toString() })}
+                    onClick={() => window.location.href = buildUrl({ ...Object.fromEntries(new URLSearchParams(window.location.search)), page: (currentPage + 1).toString() })}
                     aria-label="Next page"
                   >
                     <ChevronRight className="h-4 w-4" />
@@ -154,11 +206,11 @@ export default function ArticlesPage({ site, articles, categories, searchParams 
               </div>
               <h2 className="text-xl font-semibold mb-2">No articles found</h2>
               <p className="text-oxy-muted mb-6">
-                {hasFilters
+                {new URLSearchParams(window.location.search).get("category_slug") || new URLSearchParams(window.location.search).get("author_slug") || new URLSearchParams(window.location.search).get("tag_slug") || new URLSearchParams(window.location.search).get("featured")
                   ? "Try adjusting your filters or"
                   : "Check back soon for new content."}
               </p>
-              {hasFilters && (
+              {(new URLSearchParams(window.location.search).get("category_slug") || new URLSearchParams(window.location.search).get("author_slug") || new URLSearchParams(window.location.search).get("tag_slug") || new URLSearchParams(window.location.search).get("featured")) && (
                 <Button variant="ghost" onClick={() => window.location.href = "/articles"}>
                   Clear Filters
                 </Button>

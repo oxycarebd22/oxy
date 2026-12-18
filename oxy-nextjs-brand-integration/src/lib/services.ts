@@ -4,7 +4,9 @@ import type {
   ArticleDetail,
   ArticleAdmin,
   Category,
+  CreateCategory,
   Author,
+  CreateAuthor,
   Site,
   PaginatedResponse,
   Tag,
@@ -125,7 +127,7 @@ export async function getAdminCategories(): Promise<Category[]> {
   return api.get<Category[]>("/admin/categories");
 }
 
-export async function createCategory(data: Category): Promise<Category> {
+export async function createCategory(data: CreateCategory): Promise<Category> {
   return api.post<Category>("/admin/categories", data);
 }
 
@@ -141,7 +143,7 @@ export async function getAdminAuthors(): Promise<Author[]> {
   return api.get<Author[]>("/admin/authors");
 }
 
-export async function createAuthor(data: Author): Promise<Author> {
+export async function createAuthor(data: CreateAuthor): Promise<Author> {
   return api.post<Author>("/admin/authors", data);
 }
 

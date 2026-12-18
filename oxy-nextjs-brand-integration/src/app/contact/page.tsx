@@ -11,11 +11,9 @@ export const metadata: Metadata = {
   description: "Get in touch with the oxy team. We welcome feedback, corrections, and collaboration inquiries.",
 };
 
-interface ContactPageProps {
-  site: Site;
-}
+export default async function ContactPage() {
+  const site = await getSite();
 
-export default function ContactPage({ site }: ContactPageProps) {
   return (
     <MainLayout>
       <BreadcrumbJsonLd

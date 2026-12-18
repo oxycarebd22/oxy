@@ -5,6 +5,7 @@ import { getSite } from "@/lib/services";
 import type { Site } from "@/lib/types";
 import { ChevronLeft, Users, Target, BookOpen, Code, Shield, Zap } from "lucide-react";
 import Link from "next/link";
+import { Card } from "@/components/ui/Card";
 
 export const metadata: Metadata = {
   title: "About",

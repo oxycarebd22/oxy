@@ -4,6 +4,8 @@ import { AdminLayout } from "@/app/admin/layout";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { Textarea } from "@/components/ui/Textarea";
+import { Badge } from "@/components/ui/Badge";
 import { getAdminAuthors, createAuthor, updateAuthor, deleteAuthor } from "@/lib/services";
 import type { Author } from "@/lib/types";
 import { Plus, Edit, Trash2, ChevronLeft, User, Mail, Link as LinkIcon, Twitter, Github, Linkedin, Globe } from "lucide-react";
@@ -195,9 +197,8 @@ export default function AdminAuthorsPage() {
                 />
               </div>
 
-              <Input
+              <Textarea
                 label="Bio"
-                type="textarea"
                 value={formData.bio}
                 onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
                 placeholder="Author biography"

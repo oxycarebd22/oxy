@@ -12,12 +12,12 @@ export const metadata: Metadata = {
   description: "Browse articles by category on Technology, AI, Cybersecurity, and Programming.",
 };
 
-interface CategoriesPageProps {
-  site: Site;
-  categories: Category[];
-}
+export default async function CategoriesPage() {
+  const [site, categories] = await Promise.all([
+    getSite(),
+    getCategories(),
+  ]);
 
-export default function CategoriesPage({ site, categories }: CategoriesPageProps) {
   const topLevelCategories = categories.filter((c) => !c.parent_id);
   const subCategories = categories.filter((c) => c.parent_id);
 

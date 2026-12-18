@@ -4,6 +4,7 @@ import { AdminLayout } from "@/app/admin/layout";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { Textarea } from "@/components/ui/Textarea";
 import { Select } from "@/components/ui/Select";
 import { Badge } from "@/components/ui/Badge";
 import { getAdminCategories, createCategory, updateCategory, deleteCategory } from "@/lib/services";
@@ -68,10 +69,15 @@ export default function AdminCategoriesPage() {
     setFormLoading(true);
 
     try {
+      const submitData = {
+        ...formData,
+        parent_id: formData.parent_id ? parseInt(formData.parent_id) : null,
+      };
+
       if (editingCategory) {
-        await updateCategory(editingCategory.id, formData);
+        await updateCategory(editingCategory.id, submitData);
       } else {
-        await createCategory(formData);
+        await createCategory(submitData);
       }
       resetForm();
       const data = await getAdminCategories();
@@ -194,9 +200,8 @@ export default function AdminCategoriesPage() {
                 />
               </div>
 
-              <Input
+              <Textarea
                 label="Description"
-                type="textarea"
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 placeholder="Category description"

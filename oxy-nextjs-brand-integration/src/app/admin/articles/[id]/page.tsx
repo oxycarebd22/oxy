@@ -16,15 +16,16 @@ export default async function ArticleEditorPage({ params }: ArticleEditorPagePro
   const { id } = await params;
   const articleId = id ? parseInt(id, 10) : null;
   
-  if (!articleId) {
-    return <ArticleEditor />;
-  }
-
-  const [article, categories, authors] = await Promise.all([
-    getAdminArticle(articleId),
+  const [categories, authors] = await Promise.all([
     getAdminCategories(),
     getAdminAuthors(),
   ]);
 
-  return <ArticleEditor article={article} categories={categories} authors={authors} />;
+  if (!articleId) {
+    return <ArticleEditor categories={categories} authors={authors} params={params} />;
+  }
+
+  const article = await getAdminArticle(articleId);
+
+  return <ArticleEditor article={article} categories={categories} authors={authors} params={params} />;
 }

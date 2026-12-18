@@ -1,4 +1,5 @@
-import { Metadata } from "next";
+"use client";
+
 import { notFound } from "next/navigation";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { ArticleCard } from "@/components/article/ArticleCard";
@@ -9,39 +10,73 @@ import type { Site, Category, ArticleSummary, PaginatedResponse } from "@/lib/ty
 import { ChevronLeft, ChevronRight, BookOpen, Tag } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 
-interface CategoryPageProps {
-  site: Site;
-  category: Category;
-  articles: PaginatedResponse<ArticleSummary>;
-  allCategories: Category[];
-  params: Promise<{ slug: string }>;
-  searchParams: Promise<{ page?: string }>;
-}
+export default function CategoryPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ page?: string }> }) {
+  const { slug } = params;
+  const [site, setSite] = useState<Site | null>(null);
+  const [category, setCategory] = useState<Category | null>(null);
+  const [articles, setArticles] = useState<PaginatedResponse<ArticleSummary> | null>(null);
+  const [allCategories, setAllCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const categories = await getCategories();
-  const category = categories.find((c) => c.slug === slug);
-  const site = await getSite();
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        setLoading(true);
+        const [siteData, categoriesData, articlesData] = await Promise.all([
+          getSite(),
+          getCategories(),
+          getArticles({ category_slug: slug, page_size: 10 }),
+        ]);
+        const categoryData = categoriesData.find((c) => c.slug === slug);
+        if (!categoryData) {
+          notFound();
+        }
+        setSite(siteData);
+        setCategory(categoryData);
+        setAllCategories(categoriesData);
+        setArticles(articlesData);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to load category");
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchData();
+  }, [slug]);
 
-  if (!category) {
-    return { title: "Category Not Found" };
+  if (loading) {
+    return (
+      <MainLayout>
+        <BreadcrumbJsonLd
+          items={[
+            { name: "Home", url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000" },
+            { name: "Categories", url: `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"}/categories` },
+            { name: slug, url: `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"}/categories/${slug}` },
+          ]}
+        />
+        <div className="py-12 lg:py-16 border-b border-oxy-border">
+          <div className="oxy-container">
+            <h1 className="text-3xl font-bold">Loading...</h1>
+          </div>
+        </div>
+      </MainLayout>
+    );
   }
 
-  return {
-    title: category.name,
-    description: category.description || category.meta_description || `Browse ${category.name} articles on ${site.name}`,
-    openGraph: {
-      title: category.name,
-      description: category.description || category.meta_description || "",
-      type: "website",
-    },
-  };
-}
+  if (error) {
+    return (
+      <MainLayout>
+        <div className="p-4 rounded-lg bg-red-600/20 border border-red-600/30 text-red-300" role="alert">
+          {error}
+        </div>
+      </MainLayout>
+    );
+  }
 
-export default async function CategoryPage({ site, category, articles, allCategories }: CategoryPageProps) {
-  if (!category) {
+  if (!site || !category) {
     notFound();
   }
 
@@ -65,8 +100,6 @@ export default async function CategoryPage({ site, category, articles, allCatego
     name: category.name,
     url: `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"}/categories/${category.slug}`,
   });
-
-  const currentPage = 1; // Will be handled by searchParams in real implementation
 
   return (
     <MainLayout>

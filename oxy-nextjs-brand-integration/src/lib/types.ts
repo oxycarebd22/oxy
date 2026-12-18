@@ -31,7 +31,10 @@ export interface Author {
   linkedin_url: string | null;
   github_url: string | null;
   website_url: string | null;
+  is_active: boolean;
 }
+
+export interface CreateAuthor extends Omit<Author, "id"> {}
 
 export interface AuthorDetail extends Author {
   articles_count?: number;
@@ -46,8 +49,14 @@ export interface Category {
   icon: string | null;
   color: string | null;
   display_order: number;
+  is_active: boolean;
   meta_title: string | null;
   meta_description: string | null;
+}
+
+export interface CreateCategory extends Omit<Category, "id" | "icon" | "color"> {
+  icon?: string | null;
+  color?: string | null;
 }
 
 export interface Tag {

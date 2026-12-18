@@ -1,4 +1,5 @@
-import { Metadata } from "next";
+"use client";
+
 import { notFound } from "next/navigation";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { ArticleCard } from "@/components/article/ArticleCard";
@@ -8,38 +9,72 @@ import type { Site, Author, ArticleSummary, PaginatedResponse } from "@/lib/type
 import { ChevronLeft, Calendar, Clock, User, Mail, Twitter, Github, Linkedin, Globe } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
+import { useEffect, useState } from "react";
 
-interface AuthorPageProps {
-  site: Site;
-  author: Author;
-  articles: PaginatedResponse<ArticleSummary>;
-  allAuthors: Author[];
-  params: Promise<{ slug: string }>;
-}
+export default function AuthorPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = params;
+  const [site, setSite] = useState<Site | null>(null);
+  const [author, setAuthor] = useState<Author | null>(null);
+  const [articles, setArticles] = useState<PaginatedResponse<ArticleSummary> | null>(null);
+  const [allAuthors, setAllAuthors] = useState<Author[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-export async function generateMetadata({ params }: AuthorPageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const authors = await getAuthors();
-  const author = authors.find((a) => a.slug === slug);
-  const site = await getSite();
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        setLoading(true);
+        const [siteData, authorsData, articlesData] = await Promise.all([
+          getSite(),
+          getAuthors(),
+          getArticles({ author_slug: slug, page_size: 10 }),
+        ]);
+        const authorData = authorsData.find((a) => a.slug === slug);
+        if (!authorData) {
+          notFound();
+        }
+        setSite(siteData);
+        setAuthor(authorData);
+        setAllAuthors(authorsData);
+        setArticles(articlesData);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to load author");
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchData();
+  }, [slug]);
 
-  if (!author) {
-    return { title: "Author Not Found" };
+  if (loading) {
+    return (
+      <MainLayout>
+        <BreadcrumbJsonLd
+          items={[
+            { name: "Home", url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000" },
+            { name: "Authors", url: `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"}/authors` },
+            { name: slug, url: `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"}/authors/${slug}` },
+          ]}
+        />
+        <div className="py-12 lg:py-16 border-b border-oxy-border">
+          <div className="oxy-container max-w-4xl">
+            <h1 className="text-3xl font-bold">Loading...</h1>
+          </div>
+        </div>
+      </MainLayout>
+    );
   }
 
-  return {
-    title: author.name,
-    description: author.bio || `Read articles by ${author.name} on ${site.name}`,
-    openGraph: {
-      title: author.name,
-      description: author.bio || "",
-      type: "profile",
-      images: author.avatar_url ? [author.avatar_url] : [],
-    },
-  };
-}
+  if (error) {
+    return (
+      <MainLayout>
+        <div className="p-4 rounded-lg bg-red-600/20 border border-red-600/30 text-red-300" role="alert">
+          {error}
+        </div>
+      </MainLayout>
+    );
+  }
 
-export default async function AuthorPage({ site, author, articles, allAuthors }: AuthorPageProps) {
   if (!author) {
     notFound();
   }
