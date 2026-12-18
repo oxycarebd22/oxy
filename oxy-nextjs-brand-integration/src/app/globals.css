@@ -1,23 +1,216 @@
-:root {
-  --oxy-navy-950: #050c23;
-  --oxy-navy-900: #07152f;
-  --oxy-blue-700: #0757d8;
-  --oxy-blue-500: #168bff;
-  --oxy-cyan-400: #00d9f5;
-  --oxy-violet-500: #7c3cff;
-  --oxy-text: #f5f8ff;
-  --oxy-muted: #a9b8d2;
-  --oxy-gradient: linear-gradient(115deg, #00d9f5 0%, #168bff 52%, #7c3cff 100%);
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --oxy-navy-950: #050c23;
+    --oxy-navy-900: #07152f;
+    --oxy-blue-700: #0757d8;
+    --oxy-blue-500: #168bff;
+    --oxy-cyan-400: #00d9f5;
+    --oxy-violet-500: #7c3cff;
+    --oxy-text: #f5f8ff;
+    --oxy-muted: #a9b8d2;
+    --oxy-gradient: linear-gradient(115deg, #00d9f5 0%, #168bff 52%, #7c3cff 100%);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-oxy-navy-950 text-oxy-text antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  a {
+    @apply text-oxy-cyan-400 hover:text-oxy-cyan-300 transition-colors;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-oxy-cyan-400 ring-offset-2 ring-offset-oxy-navy-950;
+  }
+
+  ::selection {
+    @apply bg-oxy-cyan-400/30 text-oxy-text;
+  }
 }
 
-* { box-sizing: border-box; }
-html { color-scheme: dark; }
-body { margin: 0; background: var(--oxy-navy-950); color: var(--oxy-text); }
-a { color: var(--oxy-cyan-400); }
-.oxy-gradient-text {
-  background: var(--oxy-gradient);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+@layer components {
+  .oxy-gradient-text {
+    @apply bg-gradient-to-r from-oxy-cyan-400 via-oxy-blue-500 to-oxy-violet-500 bg-clip-text text-transparent;
+  }
+
+  .oxy-container {
+    @apply mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-primary {
+    @apply btn bg-gradient-to-r from-oxy-blue-600 to-oxy-violet-600 text-white hover:from-oxy-blue-500 hover:to-oxy-violet-500 focus-visible:ring-oxy-blue-500 shadow-lg shadow-oxy-blue-600/25;
+  }
+
+  .btn-secondary {
+    @apply btn bg-oxy-navy-800 text-oxy-text border border-oxy-border hover:bg-oxy-navy-700 focus-visible:ring-oxy-muted;
+  }
+
+  .btn-ghost {
+    @apply btn bg-transparent text-oxy-muted hover:bg-oxy-navy-800 hover:text-oxy-text focus-visible:ring-oxy-muted;
+  }
+
+  .btn-danger {
+    @apply btn bg-red-600 text-white hover:bg-red-500 focus-visible:ring-red-500;
+  }
+
+  .input {
+    @apply w-full rounded-lg bg-oxy-navy-800 border border-oxy-border px-4 py-2.5 text-oxy-text placeholder-oxy-muted focus:border-oxy-cyan-400 focus:ring-2 focus:ring-oxy-cyan-400/20 focus:outline-none transition-all duration-200;
+  }
+
+  .label {
+    @apply block text-sm font-medium text-oxy-muted mb-1.5;
+  }
+
+  .card {
+    @apply bg-oxy-navy-900/80 border border-oxy-border rounded-xl p-6 backdrop-blur-sm transition-all duration-200 hover:border-oxy-border/50;
+  }
+
+  .badge {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+
+  .badge-primary {
+    @apply badge bg-oxy-blue-600/20 text-oxy-blue-400;
+  }
+
+  .badge-success {
+    @apply badge bg-green-600/20 text-green-400;
+  }
+
+  .badge-warning {
+    @apply badge bg-yellow-600/20 text-yellow-400;
+  }
+
+  .badge-danger {
+    @apply badge bg-red-600/20 text-red-400;
+  }
+
+  .link {
+    @apply text-oxy-cyan-400 hover:text-oxy-cyan-300 underline-offset-2 hover:underline transition-colors;
+  }
+
+  .prose-custom {
+    @apply text-oxy-text/90 leading-relaxed;
+  }
+
+  .prose-custom h1,
+  .prose-custom h2,
+  .prose-custom h3,
+  .prose-custom h4 {
+    @apply text-oxy-text font-semibold tracking-tight;
+  }
+
+  .prose-custom h1 {
+    @apply text-3xl sm:text-4xl;
+  }
+
+  .prose-custom h2 {
+    @apply text-2xl sm:text-3xl mt-10 mb-4;
+  }
+
+  .prose-custom h3 {
+    @apply text-xl sm:text-2xl mt-8 mb-3;
+  }
+
+  .prose-custom p {
+    @apply my-4;
+  }
+
+  .prose-custom a {
+    @apply text-oxy-cyan-400 hover:text-oxy-cyan-300 underline underline-offset-2;
+  }
+
+  .prose-custom code {
+    @apply bg-oxy-navy-800 px-1.5 py-0.5 rounded text-sm font-mono text-oxy-cyan-300;
+  }
+
+  .prose-custom pre {
+    @apply bg-oxy-navy-950 border border-oxy-border rounded-xl p-4 overflow-x-auto my-6;
+  }
+
+  .prose-custom pre code {
+    @apply bg-transparent p-0 text-oxy-text;
+  }
+
+  .prose-custom blockquote {
+    @apply border-l-4 border-oxy-cyan-400 pl-6 italic text-oxy-muted my-6;
+  }
+
+  .prose-custom ul,
+  .prose-custom ol {
+    @apply my-4 pl-6;
+  }
+
+  .prose-custom li {
+    @apply mb-2;
+  }
+
+  .prose-custom img {
+    @apply rounded-xl my-6;
+  }
+
+  .prose-custom table {
+    @apply w-full border-collapse my-6;
+  }
+
+  .prose-custom th,
+  .prose-custom td {
+    @apply border border-oxy-border px-4 py-2 text-left;
+  }
+
+  .prose-custom th {
+    @apply bg-oxy-navy-800 font-semibold;
+  }
 }
-.oxy-container { width: min(1120px, calc(100% - 2rem)); margin-inline: auto; }
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .animate-fade-in {
+    animation: fadeIn 0.3s ease-out;
+  }
+
+  .animate-slide-up {
+    animation: slideUp 0.4s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}

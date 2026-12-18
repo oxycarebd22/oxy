@@ -12,11 +12,10 @@ os.environ.setdefault("APP_ENV", "test")
 os.environ.setdefault("APP_SECRET_KEY", "test-secret-key-for-automated-tests-only-32chars")
 os.environ.setdefault(
     "DATABASE_URL",
-    "postgresql+psycopg://postgres:postgres@localhost:5432/adsense_publishing_test",
+    "postgresql+psycopg://postgres:postgres@host.docker.internal:5432/adsense_publishing_test",
 )
 
 from app.core.config import settings  # noqa: E402
-from app.db.models import Base  # noqa: E402
 from app.db.session import get_db  # noqa: E402
 from app.main import app  # noqa: E402
 
@@ -27,12 +26,18 @@ def _ensure_test_database(test_url_str: str) -> None:
     admin_url = url.set(database="postgres")
     admin_engine = create_engine(admin_url, isolation_level="AUTOCOMMIT")
     with admin_engine.connect() as conn:
-        exists = conn.execute(
-            text("SELECT 1 FROM pg_database WHERE datname = :name"),
+        # Terminate existing connections to the test database
+        conn.execute(
+            text("""
+                SELECT pg_terminate_backend(pid)
+                FROM pg_stat_activity
+                WHERE datname = :name AND pid <> pg_backend_pid()
+            """),
             {"name": db_name},
-        ).scalar()
-        if not exists:
-            conn.execute(text(f'CREATE DATABASE "{db_name}"'))
+        )
+        # Drop and recreate
+        conn.execute(text(f'DROP DATABASE IF EXISTS "{db_name}"'))
+        conn.execute(text(f'CREATE DATABASE "{db_name}"'))
     admin_engine.dispose()
 
 
@@ -40,10 +45,17 @@ def _ensure_test_database(test_url_str: str) -> None:
 def test_engine():
     _ensure_test_database(settings.DATABASE_URL)
     engine = create_engine(settings.DATABASE_URL, pool_pre_ping=True)
-    Base.metadata.drop_all(bind=engine)
-    Base.metadata.create_all(bind=engine)
+    # Use Alembic to create schema instead of Base.metadata.create_all
+    # to ensure all indexes match the migration
+    from alembic.config import Config
+
+    from alembic import command
+    alembic_cfg = Config("alembic.ini")
+    alembic_cfg.set_main_option("sqlalchemy.url", settings.DATABASE_URL)
+    command.upgrade(alembic_cfg, "head")
     yield engine
-    Base.metadata.drop_all(bind=engine)
+    # Clean up: drop all tables via alembic downgrade
+    command.downgrade(alembic_cfg, "base")
     engine.dispose()
 
 

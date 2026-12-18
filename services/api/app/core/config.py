@@ -1,6 +1,7 @@
-from pydantic_settings import BaseSettings, SettingsConfigDict
-from pydantic import Field
 from typing import List
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -31,6 +32,12 @@ class Settings(BaseSettings):
     # Pagination
     DEFAULT_PAGE_SIZE: int = 20
     MAX_PAGE_SIZE: int = 100
+
+    # Media
+    MEDIA_ROOT: str = Field(default="/tmp/media", description="Root directory for media uploads")
+
+    # Redis (for rate limiting)
+    REDIS_URL: str = Field(default="memory://", description="Redis URL for rate limiting")
 
 
 settings = Settings()

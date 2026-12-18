@@ -1,5 +1,6 @@
-from sqlalchemy import String, Text, ForeignKey, UniqueConstraint, Index
+from sqlalchemy import ForeignKey, Index, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from app.db.base import Base, TimestampMixin
 
 
@@ -22,7 +23,7 @@ class Author(Base, TimestampMixin):
     github_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     website_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     is_active: Mapped[bool] = mapped_column(default=True, nullable=False)
-    
+
     # Relationships
     site: Mapped["Site"] = relationship(back_populates="authors")
     user: Mapped["User | None"] = relationship()

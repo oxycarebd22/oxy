@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 
 from app.core.config import settings
 from app.core.logging import get_logger, setup_logging
+from app.core.rate_limiter import setup_rate_limiting
 from app.db.models import Base  # noqa: F401 - register SQLAlchemy models
 from app.routers import api_router
 
@@ -19,6 +20,7 @@ logger = get_logger(__name__)
 async def lifespan(app: FastAPI):
     """Application lifespan events (startup/shutdown)."""
     setup_logging()
+    setup_rate_limiting(app)
     logger.info("Starting %s (%s)", settings.APP_NAME, settings.APP_ENV)
     yield
     logger.info("Shutting down %s", settings.APP_NAME)

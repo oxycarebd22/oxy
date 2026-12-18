@@ -1,7 +1,10 @@
 import enum
 from datetime import datetime
-from sqlalchemy import String, Boolean, Enum as SQLEnum, ForeignKey, UniqueConstraint, Index
+
+from sqlalchemy import Boolean, ForeignKey, Index, String, UniqueConstraint
+from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from app.db.base import Base, TimestampMixin
 
 
@@ -37,7 +40,7 @@ class User(Base, TimestampMixin):
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     is_verified: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     last_login_at: Mapped[datetime | None] = mapped_column(nullable=True)
-    
+
     # Relationships
     site: Mapped["Site"] = relationship(back_populates="users")
     articles: Mapped[list["Article"]] = relationship(

@@ -1,7 +1,10 @@
 import enum
 from datetime import datetime
-from sqlalchemy import String, Text, ForeignKey, Enum as SQLEnum, Boolean, Integer, DateTime, UniqueConstraint, Index
+
+from sqlalchemy import Boolean, DateTime, ForeignKey, Index, Integer, String, Text, UniqueConstraint
+from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from app.db.base import Base, TimestampMixin
 
 
@@ -65,7 +68,7 @@ class Article(Base, TimestampMixin):
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     reviewed_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     published_by_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
-    
+
     # Relationships
     site: Mapped["Site"] = relationship(back_populates="articles")
     author: Mapped["Author"] = relationship(back_populates="articles")
@@ -93,7 +96,7 @@ class ArticleRevision(Base, TimestampMixin):
     content: Mapped[str] = mapped_column(Text, nullable=False)
     excerpt: Mapped[str | None] = mapped_column(Text, nullable=True)
     change_summary: Mapped[str | None] = mapped_column(String(500), nullable=True)
-    
+
     # Relationships
     article: Mapped["Article"] = relationship(back_populates="revisions")
     user: Mapped["User | None"] = relationship()
@@ -112,7 +115,7 @@ class Tag(Base, TimestampMixin):
     name: Mapped[str] = mapped_column(String(50), nullable=False)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     color: Mapped[str | None] = mapped_column(String(7), nullable=True)
-    
+
     # Relationships
     site: Mapped["Site"] = relationship()
     articles: Mapped[list["ArticleTag"]] = relationship(back_populates="tag", lazy="dynamic")
@@ -127,7 +130,7 @@ class ArticleTag(Base):
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     article_id: Mapped[int] = mapped_column(ForeignKey("articles.id", ondelete="CASCADE"), nullable=False)
     tag_id: Mapped[int] = mapped_column(ForeignKey("tags.id", ondelete="CASCADE"), nullable=False)
-    
+
     # Relationships
     article: Mapped["Article"] = relationship(back_populates="tags")
     tag: Mapped["Tag"] = relationship(back_populates="articles")

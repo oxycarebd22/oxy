@@ -1,5 +1,6 @@
-from sqlalchemy import String, Text, ForeignKey, UniqueConstraint, Index, Integer
+from sqlalchemy import ForeignKey, Index, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from app.db.base import Base, TimestampMixin
 
 
@@ -23,7 +24,7 @@ class Category(Base, TimestampMixin):
     is_active: Mapped[bool] = mapped_column(default=True, nullable=False)
     meta_title: Mapped[str | None] = mapped_column(String(60), nullable=True)
     meta_description: Mapped[str | None] = mapped_column(String(160), nullable=True)
-    
+
     # Relationships
     site: Mapped["Site"] = relationship(back_populates="categories")
     parent: Mapped["Category | None"] = relationship(remote_side="Category.id", back_populates="children")

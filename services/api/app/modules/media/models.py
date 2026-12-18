@@ -1,6 +1,9 @@
 import enum
-from sqlalchemy import String, Text, ForeignKey, Enum as SQLEnum, Integer, Boolean, UniqueConstraint, Index
+
+from sqlalchemy import Boolean, ForeignKey, Index, Integer, String, Text
+from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from app.db.base import Base, TimestampMixin
 
 
@@ -38,7 +41,7 @@ class Media(Base, TimestampMixin):
     license: Mapped[str | None] = mapped_column(String(100), nullable=True)
     attribution: Mapped[str | None] = mapped_column(Text, nullable=True)
     is_processed: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
-    
+
     # Relationships
     site: Mapped["Site"] = relationship()
     article: Mapped["Article | None"] = relationship(back_populates="media")

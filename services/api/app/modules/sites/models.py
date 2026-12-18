@@ -1,6 +1,9 @@
 import enum
-from sqlalchemy import String, Text, Boolean, Enum as SQLEnum, UniqueConstraint
+
+from sqlalchemy import Boolean, String, Text, UniqueConstraint
+from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from app.db.base import Base, TimestampMixin
 
 
@@ -31,7 +34,7 @@ class Site(Base, TimestampMixin):
         nullable=False
     )
     is_default: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
-    
+
     # Relationships
     articles: Mapped[list["Article"]] = relationship(back_populates="site", lazy="dynamic")
     categories: Mapped[list["Category"]] = relationship(back_populates="site", lazy="dynamic")
