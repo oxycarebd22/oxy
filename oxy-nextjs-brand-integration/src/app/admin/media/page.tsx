@@ -141,6 +141,17 @@ export default function AdminMediaPage() {
     }
   };
 
+  const handleDelete = async (id: number) => {
+    if (!confirm("Delete this media file? This cannot be undone.")) return;
+    try {
+      await deleteMedia(id);
+      const data = await getMedia();
+      setMedia(data);
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "Delete failed");
+    }
+  };
+
   return (
     <AdminLayout>
       <div className="space-y-6">

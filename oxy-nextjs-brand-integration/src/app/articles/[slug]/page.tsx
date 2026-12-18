@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
       images: article.og_image_url ? [article.og_image_url] : [],
     },
     twitter: {
-      card: article.twitter_card || "summary_large_image",
+      card: (article.twitter_card as "summary" | "summary_large_image" | "player" | "app") || "summary_large_image",
       title: article.twitter_title || article.title,
       description: article.twitter_description || article.excerpt || "",
       images: article.twitter_image_url ? [article.twitter_image_url] : [],
@@ -195,7 +195,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           )}
 
           <div className="prose-custom max-w-none">
-            <ArticleContent content={article.content} contentFormat={article.content_format} />
+            <ArticleContent content={article.content} contentFormat={article.content_format as "html" | "markdown"} />
           </div>
 
           {article.allow_comments && (
