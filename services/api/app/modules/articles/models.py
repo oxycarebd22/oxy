@@ -69,7 +69,9 @@ class Article(Base, TimestampMixin):
     # Relationships
     site: Mapped["Site"] = relationship(back_populates="articles")
     author: Mapped["Author"] = relationship(back_populates="articles")
-    author_user: Mapped["User | None"] = relationship(back_populates="articles")
+    author_user: Mapped["User | None"] = relationship(
+        back_populates="articles", foreign_keys=[author_user_id]
+    )
     category: Mapped["Category | None"] = relationship(back_populates="articles")
     reviewer: Mapped["User | None"] = relationship(foreign_keys=[reviewed_by_id])
     publisher: Mapped["User | None"] = relationship(foreign_keys=[published_by_id])

@@ -1,4 +1,5 @@
 import enum
+from datetime import datetime
 from sqlalchemy import String, Boolean, Enum as SQLEnum, ForeignKey, UniqueConstraint, Index
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.base import Base, TimestampMixin
@@ -39,8 +40,9 @@ class User(Base, TimestampMixin):
     
     # Relationships
     site: Mapped["Site"] = relationship(back_populates="users")
-    articles: Mapped[list["Article"]] = relationship(back_populates="author_user", lazy="dynamic")
+    articles: Mapped[list["Article"]] = relationship(
+        back_populates="author_user",
+        foreign_keys="Article.author_user_id",
+        lazy="dynamic",
+    )
     audit_logs: Mapped[list["AuditLog"]] = relationship(back_populates="user", lazy="dynamic")
-
-
-from datetime import datetime

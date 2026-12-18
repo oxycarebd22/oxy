@@ -9,8 +9,8 @@
     "build": "pnpm -r build",
     "lint": "pnpm -r lint",
     "test": "pnpm -r test",
-    "db:up": "docker compose -f services/api/infra/docker-compose.yml up -d",
-    "db:down": "docker compose -f services/api/infra/docker-compose.yml down",
+    "db:up": "docker compose -f infra/docker-compose.yml up -d",
+    "db:down": "docker compose -f infra/docker-compose.yml down",
     "db:migrate": "pnpm --filter api migrate",
     "db:seed": "pnpm --filter api seed"
   },

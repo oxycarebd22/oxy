@@ -11,5 +11,12 @@
             "database": "oxy",
             "username": "oxy"
         }
-    ]
+    ],
+    "lmstudioCode.minContextLength": 16384,
+    "python.testing.pytestArgs": [
+        "."
+    ],
+    "python.testing.unittestEnabled": false,
+    "python.testing.pytestEnabled": true,
+    "python.terminal.useEnvFile": true
 }

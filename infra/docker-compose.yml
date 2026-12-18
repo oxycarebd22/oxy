@@ -1,6 +1,4 @@
 # Docker Compose for AdSense Publishing Network Infrastructure
-version: '3.8'
-
 services:
   db:
     image: postgres:15-alpine

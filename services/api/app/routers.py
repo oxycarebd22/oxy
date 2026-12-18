@@ -1,12 +1,16 @@
-"""API route modules."""
+"""Versioned API route aggregation."""
 
+from fastapi import APIRouter
 
-async def include_router():
-    """Include routers - to be populated as features are added."""
-    from fastapi import APIRouter
-    
-    router = APIRouter(prefix="/api/v1")
-    
-    # Health endpoint (defined in main.py)
-    
-    return router
+from app.modules.articles.router import router as articles_router
+from app.modules.authors.router import router as authors_router
+from app.modules.categories.router import router as categories_router
+from app.modules.health.router import router as health_router
+from app.modules.sites.router import router as sites_router
+
+api_router = APIRouter(prefix="/api/v1")
+api_router.include_router(health_router)
+api_router.include_router(sites_router)
+api_router.include_router(categories_router)
+api_router.include_router(authors_router)
+api_router.include_router(articles_router)
