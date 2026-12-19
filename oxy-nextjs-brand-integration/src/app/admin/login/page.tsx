@@ -18,7 +18,8 @@ import {
 export default function AdminLoginPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") || "/admin";
+  const rawCallbackUrl = searchParams.get("callbackUrl") || "/admin";
+  const callbackUrl = isSafeRedirectUrl(rawCallbackUrl) ? rawCallbackUrl : "/admin";
 
   const [formData, setFormData] = useState({ username: "", password: "" });
   const [errors, setErrors] = useState<Partial<typeof formData>>({});
@@ -178,18 +179,9 @@ export default function AdminLoginPage() {
           </form>
 
           <div className="mt-6 pt-6 border-t border-oxy-border space-y-3 text-sm text-oxy-muted">
-            <p>Demo credentials (development only):</p>
-            <div className="bg-oxy-navy-800 rounded-lg p-3 text-xs font-mono">
-              <p>
-                <strong>Username:</strong> admin
-              </p>
-              <p>
-                <strong>Password:</strong> ChangeMeLocalDev123!
-              </p>
-            </div>
             <p className="text-xs">
               <AlertCircle className="h-3 w-3 inline mr-1" />
-              Change default credentials in production!
+              Change default credentials before any production deployment!
             </p>
           </div>
         </div>
@@ -202,4 +194,13 @@ export default function AdminLoginPage() {
       </div>
     </div>
   );
+}
+
+function isSafeRedirectUrl(url: string): boolean {
+  if (!url) return false;
+  // Reject absolute URLs with a protocol and protocol-relative URLs.
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(url)) return false;
+  if (url.startsWith("//")) return false;
+  // Only same-origin relative paths are allowed.
+  return url.startsWith("/");
 }

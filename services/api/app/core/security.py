@@ -1,3 +1,4 @@
+import logging
 import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Optional, Set
@@ -8,13 +9,22 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.core.redis_client import get_redis_client
 from app.modules.auth.models import User
+
+logger = logging.getLogger(__name__)
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
-# In-memory token blacklist (use Redis in production)
+# In-memory token blacklist fallback (use Redis in production)
 _token_blacklist: Set[str] = set()
 _blacklist_ttl: dict[str, datetime] = {}
+
+BLACKLIST_KEY_PREFIX = "oxy:blacklist:"
+
+
+def _blacklist_redis_key(token: str) -> str:
+    return f"{BLACKLIST_KEY_PREFIX}{token}"
 
 
 def clear_token_blacklist() -> None:
@@ -22,6 +32,13 @@ def clear_token_blacklist() -> None:
     global _token_blacklist, _blacklist_ttl
     _token_blacklist.clear()
     _blacklist_ttl.clear()
+    client = get_redis_client()
+    if client is not None:
+        try:
+            for key in client.scan_iter(match=f"{BLACKLIST_KEY_PREFIX}*"):
+                client.delete(key)
+        except Exception:
+            logger.warning("Failed to clear Redis blacklist", exc_info=True)
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
@@ -100,20 +117,35 @@ def decode_refresh_token(token: str) -> Optional[dict]:
 
 
 def blacklist_token(token: str, ttl_days: Optional[int] = None) -> None:
-    """Add token to blacklist with TTL."""
+    """Add token to blacklist with TTL (Redis persistent, in-memory fallback)."""
     if not settings.TOKEN_BLACKLIST_ENABLED:
         return
-    _token_blacklist.add(token)
     ttl = ttl_days or settings.TOKEN_BLACKLIST_TTL_DAYS
+    ttl_seconds = int(timedelta(days=ttl).total_seconds())
+    client = get_redis_client()
+    if client is not None:
+        try:
+            client.setex(_blacklist_redis_key(token), ttl_seconds, "1")
+            return
+        except Exception as exc:
+            logger.warning("Redis blacklist write failed (%s); using in-memory fallback", exc)
+    # In-memory fallback
+    _token_blacklist.add(token)
     _blacklist_ttl[token] = datetime.now(timezone.utc) + timedelta(days=ttl)
 
 
 def is_token_blacklisted(token: str) -> bool:
-    """Check if token is blacklisted. Cleans expired entries."""
+    """Check if token is blacklisted (Redis persistent, in-memory fallback)."""
     if not settings.TOKEN_BLACKLIST_ENABLED:
         return False
+    client = get_redis_client()
+    if client is not None:
+        try:
+            return bool(client.exists(_blacklist_redis_key(token)))
+        except Exception as exc:
+            logger.warning("Redis blacklist read failed (%s); using in-memory fallback", exc)
+    # In-memory fallback with expiry cleanup
     if token in _token_blacklist:
-        # Clean expired
         now = datetime.now(timezone.utc)
         expired = [t for t, exp in _blacklist_ttl.items() if exp < now]
         for t in expired:

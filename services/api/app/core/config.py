@@ -2,7 +2,7 @@ import secrets
 import warnings
 from typing import List
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -81,13 +81,11 @@ class Settings(BaseSettings):
         v_lower = v.lower()
         for placeholder in placeholders:
             if placeholder in v_lower:
-                if not cls.model_config.get("env_file") or "test" not in str(cls.model_config.get("env_file", "")).lower():
-                    warnings.warn(
-                        f"APP_SECRET_KEY appears to be a placeholder value: '{v}'. "
-                        "Generate a secure key with: python -c \"import secrets; print(secrets.token_urlsafe(32))\"",
-                        UserWarning,
-                        stacklevel=2
-                    )
+                message = (
+                    f"APP_SECRET_KEY appears to be a placeholder value: '{v}'. "
+                    "Generate a secure key with: python -c \"import secrets; print(secrets.token_urlsafe(32))\""
+                )
+                warnings.warn(message, UserWarning, stacklevel=2)
         return v
 
     @field_validator("DATABASE_URL")
@@ -102,6 +100,17 @@ class Settings(BaseSettings):
                 stacklevel=2
             )
         return v
+
+    @model_validator(mode="after")
+    def validate_production_configuration(self) -> "Settings":
+        """Fail closed in production if configuration is not production-ready."""
+        if self.is_production:
+            issues = self.validate_production_ready()
+            if issues:
+                raise ValueError(
+                    "Production configuration is not ready: " + "; ".join(issues)
+                )
+        return self
 
     @property
     def is_production(self) -> bool:

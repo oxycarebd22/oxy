@@ -1,4 +1,5 @@
 import os
+import uuid
 from typing import Optional
 
 import magic
@@ -21,8 +22,6 @@ ALLOWED_MIME_TYPES = {
     "image/png": MediaType.IMAGE,
     "image/gif": MediaType.IMAGE,
     "image/webp": MediaType.IMAGE,
-    "image/svg+xml": MediaType.IMAGE,
-    "image/svg": MediaType.IMAGE,
     "video/mp4": MediaType.VIDEO,
     "video/webm": MediaType.VIDEO,
     "video/quicktime": MediaType.VIDEO,
@@ -36,6 +35,22 @@ ALLOWED_MIME_TYPES = {
 
 MAX_FILE_SIZE = 50 * 1024 * 1024  # 50MB
 MAX_IMAGE_SIZE = 10 * 1024 * 1024  # 10MB for images
+
+
+def sanitize_filename(filename: str) -> str:
+    """Return a safe basename for storage; reject path traversal attempts."""
+    name = os.path.basename(filename)
+    if not name or name in (".", ".."):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid filename",
+        )
+    if "/" in name or "\\" in name or "\x00" in name:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid filename",
+        )
+    return name
 
 
 def validate_file(file: UploadFile) -> tuple[MediaType, int]:
@@ -126,7 +141,8 @@ async def upload_media(
     """Upload a media file with validation (editor+)."""
     media_type, file_size = validate_file(file)
 
-    storage_key = f"{current_site.site_id}/{current_user.id}/{file.filename}"
+    safe_filename = sanitize_filename(file.filename)
+    storage_key = f"{current_site.site_id}/{current_user.id}/{uuid.uuid4().hex}_{safe_filename}"
 
     width, height, duration = get_file_dimensions(file, media_type)
 

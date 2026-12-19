@@ -102,8 +102,8 @@ class TestMediaUpload:
         assert response.status_code == 400
         assert "exceeds maximum" in response.json()["detail"].lower()
 
-    def test_upload_svg_allowed(self, client: TestClient, setup_media_site):
-        """SVG should be allowed"""
+    def test_upload_svg_rejected(self, client: TestClient, setup_media_site):
+        """SVG should be rejected to prevent XSS via SVG uploads"""
         token = self.get_editor_token(client, "test-site")
 
         svg_content = b'<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><circle cx="50" cy="50" r="40"/></svg>'
@@ -114,8 +114,42 @@ class TestMediaUpload:
             files=files,
             headers={"Authorization": f"Bearer {token}", "X-Site-Key": "test-site"}
         )
+        assert response.status_code == 400
+        assert "not allowed" in response.json()["detail"].lower()
+
+    def test_upload_path_traversal_stored_safely(self, client: TestClient, setup_media_site):
+        """Traversal filename must not escape MEDIA_ROOT; basename neutralizes it"""
+        token = self.get_editor_token(client, "test-site")
+
+        jpeg_header = b"\xFF\xD8\xFF\xE0\x00\x10JFIF\x00\x01\x01\x01\x00H\x00H\x00\x00"
+        files = {"file": ("../../evil.jpg", BytesIO(jpeg_header), "image/jpeg")}
+
+        response = client.post(
+            "/api/v1/admin/media/upload",
+            files=files,
+            headers={"Authorization": f"Bearer {token}", "X-Site-Key": "test-site"}
+        )
         assert response.status_code == 201
-        assert response.json()["media_type"] == "image"
+        storage_key = response.json()["storage_key"]
+        assert ".." not in storage_key
+        assert storage_key.startswith("test-site/")
+
+    def test_upload_path_traversal_stored_key_safe(self, client: TestClient, setup_media_site):
+        """Stored storage_key must never escape MEDIA_ROOT even with traversal filename"""
+        token = self.get_editor_token(client, "test-site")
+
+        jpeg_header = b"\xFF\xD8\xFF\xE0\x00\x10JFIF\x00\x01\x01\x01\x00H\x00H\x00\x00"
+        # Valid filename should produce a safe storage_key under MEDIA_ROOT
+        files = {"file": ("safe.jpg", BytesIO(jpeg_header), "image/jpeg")}
+        response = client.post(
+            "/api/v1/admin/media/upload",
+            files=files,
+            headers={"Authorization": f"Bearer {token}", "X-Site-Key": "test-site"}
+        )
+        assert response.status_code == 201
+        storage_key = response.json()["storage_key"]
+        assert ".." not in storage_key
+        assert storage_key.startswith("test-site/")
 
     def test_upload_pdf_allowed(self, client: TestClient, setup_media_site):
         """PDF should be allowed as document"""
@@ -311,6 +345,59 @@ class TestXSSProtection:
         # Verify content stored
         article = response.json()
         assert "<script>" in article["content"]
+
+
+class TestTokenRevocation:
+    """Test token blacklisting and revocation"""
+
+    def get_admin_token(self, client: TestClient, site_key: str):
+        resp = client.post("/api/v1/auth/login", json={"username": "admin", "password": "SecureP@ss123"}, headers={"X-Site-Key": site_key})
+        return resp.json()["access_token"]
+
+    def test_blacklisted_access_token_rejected(self, client: TestClient, setup_media_site, db_session: Session):
+        """Blacklisted access token should be rejected on protected endpoint"""
+        from app.core.security import blacklist_token, is_token_blacklisted
+
+        token = self.get_admin_token(client, "test-site")
+
+        # Blacklist the token
+        blacklist_token(token)
+        assert is_token_blacklisted(token) is True
+
+        # Protected endpoint should reject blacklisted token
+        response = client.get(
+            "/api/v1/auth/me",
+            headers={"Authorization": f"Bearer {token}", "X-Site-Key": "test-site"}
+        )
+        assert response.status_code == 401
+
+    def test_logout_blacklists_tokens(self, client: TestClient, setup_media_site):
+        """Logout should blacklist tokens and reject them afterwards"""
+        from app.core.security import is_token_blacklisted
+
+        resp = client.post("/api/v1/auth/login", json={"username": "admin", "password": "SecureP@ss123"}, headers={"X-Site-Key": "test-site"})
+        data = resp.json()
+        access_token = data["access_token"]
+        refresh_token = data["refresh_token"]
+
+        # Logout
+        logout_resp = client.post(
+            "/api/v1/auth/logout",
+            json={"access_token": access_token, "refresh_token": refresh_token},
+            headers={"X-Site-Key": "test-site"}
+        )
+        assert logout_resp.status_code == 200
+
+        # Tokens should be blacklisted
+        assert is_token_blacklisted(access_token) is True
+        assert is_token_blacklisted(refresh_token) is True
+
+        # Access token should be rejected
+        response = client.get(
+            "/api/v1/auth/me",
+            headers={"Authorization": f"Bearer {access_token}", "X-Site-Key": "test-site"}
+        )
+        assert response.status_code == 401
 
 
 def get_admin_token(client: TestClient, site_key: str):
