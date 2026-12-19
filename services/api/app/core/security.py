@@ -1,3 +1,4 @@
+import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Optional, Set
 from functools import lru_cache
@@ -16,6 +17,13 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 # In-memory token blacklist (use Redis in production)
 _token_blacklist: Set[str] = set()
 _blacklist_ttl: dict[str, datetime] = {}
+
+
+def clear_token_blacklist() -> None:
+    """Clear the token blacklist (for testing purposes only)."""
+    global _token_blacklist, _blacklist_ttl
+    _token_blacklist.clear()
+    _blacklist_ttl.clear()
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
@@ -48,7 +56,12 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
         expire = datetime.now(timezone.utc) + expires_delta
     else:
         expire = datetime.now(timezone.utc) + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
-    to_encode.update({"exp": expire, "type": "access", "iat": datetime.now(timezone.utc)})
+    to_encode.update({
+        "exp": expire,
+        "type": "access",
+        "iat": datetime.now(timezone.utc),
+        "jti": secrets.token_urlsafe(16)
+    })
     encoded_jwt = jwt.encode(to_encode, settings.APP_SECRET_KEY, algorithm=settings.ALGORITHM)
     return encoded_jwt
 
@@ -56,7 +69,12 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
 def create_refresh_token(data: dict) -> str:
     to_encode = data.copy()
     expire = datetime.now(timezone.utc) + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS)
-    to_encode.update({"exp": expire, "type": "refresh", "iat": datetime.now(timezone.utc)})
+    to_encode.update({
+        "exp": expire,
+        "type": "refresh",
+        "iat": datetime.now(timezone.utc),
+        "jti": secrets.token_urlsafe(16)
+    })
     encoded_jwt = jwt.encode(to_encode, settings.APP_SECRET_KEY, algorithm=settings.ALGORITHM)
     return encoded_jwt
 

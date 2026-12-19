@@ -1,30 +1,47 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
-from app.dependencies.auth import require_admin
+from app.dependencies.auth import require_admin, require_editor_or_above
+from app.dependencies.pagination import PaginationParams, get_pagination_params
 from app.dependencies.site import get_current_site
 from app.modules.categories.models import Category
 from app.modules.categories.schemas import CategoryCreate, CategoryResponse, CategoryUpdate
 from app.modules.sites.models import Site
+from app.schemas.common import PaginatedResponse
 
 router = APIRouter(prefix="/admin/categories", tags=["Admin - Categories"])
 
 
-@router.get("", response_model=list[CategoryResponse])
+@router.get("", response_model=PaginatedResponse[CategoryResponse])
 def list_categories_admin(
+    pagination: PaginationParams = Depends(get_pagination_params),
     current_site: Site = Depends(get_current_site),
     db: Session = Depends(get_db),
     _current_user = Depends(require_admin),
-) -> list[Category]:
+) -> PaginatedResponse[CategoryResponse]:
     """List all categories including inactive (admin only)."""
     stmt = (
         select(Category)
         .where(Category.site_id == current_site.id)
         .order_by(Category.display_order.asc(), Category.name.asc())
+        .offset(pagination.offset)
+        .limit(pagination.page_size)
     )
-    return list(db.scalars(stmt).all())
+    count_stmt = select(func.count(Category.id)).where(Category.site_id == current_site.id)
+    
+    total = int(db.scalar(count_stmt) or 0)
+    categories = list(db.scalars(stmt).all())
+    pages = (total + pagination.page_size - 1) // pagination.page_size if total > 0 else 0
+
+    return PaginatedResponse[CategoryResponse](
+        items=categories,
+        total=total,
+        page=pagination.page,
+        page_size=pagination.page_size,
+        pages=pages,
+    )
 
 
 @router.post("", response_model=CategoryResponse, status_code=status.HTTP_201_CREATED)
@@ -32,9 +49,9 @@ def create_category(
     category_data: CategoryCreate,
     current_site: Site = Depends(get_current_site),
     db: Session = Depends(get_db),
-    _current_user = Depends(require_admin),
+    _current_user = Depends(require_editor_or_above),
 ) -> Category:
-    """Create a new category (admin only)."""
+    """Create a new category (editor+)."""
     existing = db.scalar(
         select(Category).where(
             Category.site_id == current_site.id,

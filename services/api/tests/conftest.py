@@ -1,5 +1,7 @@
 import os
+import platform
 from collections.abc import Generator
+from datetime import datetime, timezone
 
 import pytest
 from fastapi.testclient import TestClient
@@ -10,14 +12,46 @@ from sqlalchemy.orm import Session, sessionmaker
 # Ensure settings load cleanly during test collection
 os.environ.setdefault("APP_ENV", "test")
 os.environ.setdefault("APP_SECRET_KEY", "test-secret-key-for-automated-tests-only-32chars")
+
+# Use localhost on Windows, host.docker.internal in Docker
+if platform.system() == "Windows":
+    TEST_DB_HOST = "localhost"
+else:
+    TEST_DB_HOST = "host.docker.internal"
+
 os.environ.setdefault(
     "DATABASE_URL",
-    "postgresql+psycopg://postgres:postgres@host.docker.internal:5432/adsense_publishing_test",
+    f"postgresql+psycopg://postgres:postgres@{TEST_DB_HOST}:5432/adsense_publishing_test",
 )
 
 from app.core.config import settings  # noqa: E402
+from app.core.security import clear_token_blacklist, get_password_hash  # noqa: E402
 from app.db.session import get_db  # noqa: E402
 from app.main import app  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _clear_token_blacklist():
+    """Clear token blacklist before each test for isolation."""
+    clear_token_blacklist()
+    yield
+    clear_token_blacklist()
+
+
+@pytest.fixture(autouse=True)
+def _reset_rate_limiter():
+    """Reset rate limiter storage before each test for isolation."""
+    from app.core.rate_limiter import limiter
+    if hasattr(limiter, '_storage') and limiter._storage:
+        limiter._storage.storage.clear()
+    yield
+    if hasattr(limiter, '_storage') and limiter._storage:
+        limiter._storage.storage.clear()
+
+
+from app.db.models import (
+    Article, ArticleStatus, Author, Category, Site, SiteStatus, Tag, User, UserRole
+)
 
 
 def _ensure_test_database(test_url_str: str) -> None:
@@ -82,3 +116,68 @@ def client(db_session: Session) -> Generator[TestClient, None, None]:
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
+
+
+@pytest.fixture()
+def setup_site(db_session: Session):
+    """Create test site with admin and editor users."""
+    site = Site(site_id="test-site", name="Test Site", domain="test.com", status=SiteStatus.ACTIVE, is_default=True)
+    db_session.add(site)
+    db_session.flush()
+
+    admin = User(site_id=site.id, username="admin", email="admin@test.com", hashed_password=get_password_hash("SecureP@ss123"), role=UserRole.ADMIN, is_active=True)
+    editor = User(site_id=site.id, username="editor", email="editor@test.com", hashed_password=get_password_hash("SecureP@ss123"), role=UserRole.EDITOR, is_active=True)
+    author_user = User(site_id=site.id, username="author", email="author@test.com", hashed_password=get_password_hash("SecureP@ss123"), role=UserRole.AUTHOR, is_active=True)
+    db_session.add_all([admin, editor, author_user])
+    db_session.commit()
+
+    return {"site": site, "admin": admin, "editor": editor, "author_user": author_user}
+
+
+@pytest.fixture()
+def setup_site_data(db_session: Session):
+    """Create test site with author, category, tags for article tests."""
+    site = Site(site_id="test-site", name="Test Site", domain="test.com", status=SiteStatus.ACTIVE, is_default=True)
+    db_session.add(site)
+    db_session.flush()
+
+    author = Author(site_id=site.id, slug="test-author", name="Test Author", is_active=True)
+    category = Category(site_id=site.id, slug="test-category", name="Test Category", display_order=1, is_active=True)
+    tag1 = Tag(site_id=site.id, slug="tag1", name="Tag 1")
+    tag2 = Tag(site_id=site.id, slug="tag2", name="Tag 2")
+    db_session.add_all([author, category, tag1, tag2])
+    db_session.flush()
+
+    # Create admin user
+    admin = User(site_id=site.id, username="admin", email="admin@test.com", hashed_password=get_password_hash("SecureP@ss123"), role=UserRole.ADMIN, is_active=True)
+    editor = User(site_id=site.id, username="editor", email="editor@test.com", hashed_password=get_password_hash("SecureP@ss123"), role=UserRole.EDITOR, is_active=True)
+    author_user = User(site_id=site.id, username="author", email="author@test.com", hashed_password=get_password_hash("SecureP@ss123"), role=UserRole.AUTHOR, is_active=True)
+    db_session.add_all([admin, editor, author_user])
+    db_session.commit()
+
+    return {
+        "site": site,
+        "author": author,
+        "category": category,
+        "tags": [tag1, tag2],
+        "admin": admin,
+        "editor": editor,
+        "author_user": author_user,
+    }
+
+
+@pytest.fixture()
+def setup_media_site(db_session: Session):
+    """Create test site with media upload dependencies."""
+    site = Site(site_id="test-site", name="Test Site", domain="test.com", status=SiteStatus.ACTIVE, is_default=True)
+    db_session.add(site)
+    db_session.flush()
+
+    editor = User(site_id=site.id, username="editor", email="editor@test.com", hashed_password=get_password_hash("SecureP@ss123"), role=UserRole.EDITOR, is_active=True)
+    admin = User(site_id=site.id, username="admin", email="admin@test.com", hashed_password=get_password_hash("SecureP@ss123"), role=UserRole.ADMIN, is_active=True)
+    author = Author(site_id=site.id, slug="author", name="Author", is_active=True)
+    category = Category(site_id=site.id, slug="cat", name="Category", display_order=1, is_active=True)
+    db_session.add_all([editor, admin, author, category])
+    db_session.commit()
+
+    return {"site": site, "editor": editor, "admin": admin, "author": author, "category": category}

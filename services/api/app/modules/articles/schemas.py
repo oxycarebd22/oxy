@@ -152,3 +152,39 @@ class ArticleStatusTransition(BaseModel):
     """Admin: Article status transition request."""
 
     change_summary: str | None = Field(default=None, max_length=500)
+
+
+class ArticleScheduleRequest(BaseModel):
+    """Admin: Schedule article request."""
+
+    scheduled_at: datetime
+
+
+class TagCreate(BaseModel):
+    """Admin: Create a new tag."""
+
+    slug: str = Field(..., min_length=1, max_length=50)
+    name: str = Field(..., min_length=1, max_length=50)
+    description: str | None = None
+    color: str | None = Field(default=None, pattern="^#[0-9a-fA-F]{6}$")
+
+
+class TagUpdate(BaseModel):
+    """Admin: Update an existing tag."""
+
+    slug: str | None = Field(default=None, min_length=1, max_length=50)
+    name: str | None = Field(default=None, min_length=1, max_length=50)
+    description: str | None = None
+    color: str | None = Field(default=None, pattern="^#[0-9a-fA-F]{6}$")
+
+
+class TagResponse(BaseModel):
+    """Tag response."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    slug: str
+    name: str
+    description: str | None = None
+    color: str | None = None

@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Body, Depends, HTTPException, Query, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
 
@@ -13,6 +13,7 @@ from app.modules.articles.models import Article, ArticleRevision, ArticleStatus,
 from app.modules.articles.schemas import (
     ArticleAdminResponse,
     ArticleCreate,
+    ArticleScheduleRequest,
     ArticleStatusTransition,
     ArticleUpdate,
 )
@@ -520,12 +521,13 @@ def reject_article(
 @router.post("/{article_id}/schedule", response_model=ArticleAdminResponse)
 def schedule_article(
     article_id: int,
-    scheduled_at: datetime,
+    request: ArticleScheduleRequest,
     current_site: Site = Depends(get_current_site),
     db: Session = Depends(get_db),
     current_user = Depends(require_admin),
 ) -> ArticleAdminResponse:
     """Schedule article for future publication (admin only). Approved -> Scheduled."""
+    scheduled_at = request.scheduled_at
     article = db.scalar(
         _base_query(current_site.id).where(Article.id == article_id)
     )

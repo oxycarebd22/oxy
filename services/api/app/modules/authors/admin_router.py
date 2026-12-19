@@ -1,30 +1,47 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
-from app.dependencies.auth import require_admin
+from app.dependencies.auth import require_admin, require_editor_or_above
+from app.dependencies.pagination import PaginationParams, get_pagination_params
 from app.dependencies.site import get_current_site
 from app.modules.authors.models import Author
 from app.modules.authors.schemas import AuthorCreate, AuthorResponse, AuthorUpdate
 from app.modules.sites.models import Site
+from app.schemas.common import PaginatedResponse
 
 router = APIRouter(prefix="/admin/authors", tags=["Admin - Authors"])
 
 
-@router.get("", response_model=list[AuthorResponse])
+@router.get("", response_model=PaginatedResponse[AuthorResponse])
 def list_authors_admin(
+    pagination: PaginationParams = Depends(get_pagination_params),
     current_site: Site = Depends(get_current_site),
     db: Session = Depends(get_db),
-    _current_user = Depends(require_admin),
-) -> list[Author]:
-    """List all authors including inactive (admin only)."""
+    _current_user = Depends(require_editor_or_above),
+) -> PaginatedResponse[AuthorResponse]:
+    """List all authors including inactive (editor+)."""
     stmt = (
         select(Author)
         .where(Author.site_id == current_site.id)
         .order_by(Author.name.asc())
+        .offset(pagination.offset)
+        .limit(pagination.page_size)
     )
-    return list(db.scalars(stmt).all())
+    count_stmt = select(func.count(Author.id)).where(Author.site_id == current_site.id)
+    
+    total = int(db.scalar(count_stmt) or 0)
+    authors = list(db.scalars(stmt).all())
+    pages = (total + pagination.page_size - 1) // pagination.page_size if total > 0 else 0
+
+    return PaginatedResponse[AuthorResponse](
+        items=authors,
+        total=total,
+        page=pagination.page,
+        page_size=pagination.page_size,
+        pages=pages,
+    )
 
 
 @router.post("", response_model=AuthorResponse, status_code=status.HTTP_201_CREATED)
@@ -32,9 +49,9 @@ def create_author(
     author_data: AuthorCreate,
     current_site: Site = Depends(get_current_site),
     db: Session = Depends(get_db),
-    _current_user = Depends(require_admin),
+    _current_user = Depends(require_editor_or_above),
 ) -> Author:
-    """Create a new author (admin only)."""
+    """Create a new author (editor+)."""
     existing = db.scalar(
         select(Author).where(
             Author.site_id == current_site.id,

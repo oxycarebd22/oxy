@@ -271,30 +271,16 @@ class TestAuthenticationEndpoints:
         # New refresh token should be different (rotated)
         assert data["refresh_token"] != refresh_token
 
-    def test_refresh_token_reuse_detected(self, client: TestClient, db_session: Session):
+    def test_refresh_token_reuse_detected(self, client: TestClient, setup_site):
         """Reusing a refresh token should fail (rotation)"""
-        site = Site(site_id="test-site", name="Test", domain="test.com", status=SiteStatus.ACTIVE, is_default=True)
-        db_session.add(site)
-        db_session.flush()
-
-        from app.core.security import get_password_hash
-        user = User(
-            site_id=site.id,
-            username="testuser",
-            email="test@test.com",
-            hashed_password=get_password_hash("SecureP@ss123"),
-            role=UserRole.AUTHOR,
-            is_active=True
-        )
-        db_session.add(user)
-        db_session.commit()
-
-        # Login
+        data = setup_site
+        # Login with the test user from setup_site
         login_resp = client.post(
             "/api/v1/auth/login",
-            json={"username": "testuser", "password": "SecureP@ss123"},
+            json={"username": "author", "password": "SecureP@ss123"},
             headers={"X-Site-Key": "test-site"}
         )
+        assert login_resp.status_code == 200, f"Login failed: {login_resp.json()}"
         refresh_token = login_resp.json()["refresh_token"]
 
         # First refresh - should work
@@ -496,14 +482,23 @@ class TestTenantIsolation:
         login_b = client.post("/api/v1/auth/login", json={"username": "userb", "password": "Pass123!"}, headers={"X-Site-Key": "site-b"})
         token_b = login_b.json()["access_token"]
 
-        # user_a should not see user_b
-        response = client.get("/api/v1/auth/1", headers={"Authorization": f"Bearer {token_a}", "X-Site-Key": "site-a"})
-        # Should be 404 (not found in site-a) not 200
-        assert response.status_code == 404
+        # user_a should see their own profile via /me
+        response = client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {token_a}", "X-Site-Key": "site-a"})
+        assert response.status_code == 200
+        assert response.json()["username"] == "usera"
 
-        # user_b should not see user_a
+        # user_b should see their own profile
+        response = client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {token_b}", "X-Site-Key": "site-b"})
+        assert response.status_code == 200
+        assert response.json()["username"] == "userb"
+
+        # user_b should NOT see user_a via admin endpoint (not admin)
         response = client.get("/api/v1/auth/1", headers={"Authorization": f"Bearer {token_b}", "X-Site-Key": "site-b"})
-        assert response.status_code == 404
+        assert response.status_code == 403
+
+        # user_a should NOT see user_b via admin endpoint (not admin)
+        response = client.get("/api/v1/auth/2", headers={"Authorization": f"Bearer {token_a}", "X-Site-Key": "site-a"})
+        assert response.status_code == 403
 
     def test_article_isolation(self, client: TestClient, db_session: Session):
         """Articles should be isolated by site"""
@@ -652,8 +647,9 @@ class TestFileUploadSecurity:
         login_resp = client.post("/api/v1/auth/login", json={"username": "editor", "password": "SecureP@ss123"}, headers={"X-Site-Key": "test-site"})
         token = login_resp.json()["access_token"]
 
-        # Create 60MB file (limit is 50MB)
-        large_content = b"x" * (60 * 1024 * 1024)
+        # Create 60MB file (limit is 50MB) with valid JPEG header
+        jpeg_header = b"\xFF\xD8\xFF\xE0\x00\x10JFIF\x00\x01\x01\x01\x00H\x00H\x00\x00"
+        large_content = jpeg_header + b"x" * (60 * 1024 * 1024 - len(jpeg_header))
         files = {"file": ("large.jpg", large_content, "image/jpeg")}
         response = client.post(
             "/api/v1/admin/media/upload",

@@ -1,6 +1,7 @@
 """Category and Author CRUD Tests for OXY API"""
 
 import pytest
+from datetime import datetime, timezone
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
@@ -12,20 +13,6 @@ from app.core.security import get_password_hash
 
 class TestCategoryCRUD:
     """Test category CRUD operations"""
-
-    @pytest.fixture
-    def setup_site(self, db_session: Session):
-        """Create test site"""
-        site = Site(site_id="test-site", name="Test Site", domain="test.com", status=SiteStatus.ACTIVE, is_default=True)
-        db_session.add(site)
-        db_session.flush()
-
-        admin = User(site_id=site.id, username="admin", email="admin@test.com", hashed_password=get_password_hash("SecureP@ss123"), role=UserRole.ADMIN, is_active=True)
-        editor = User(site_id=site.id, username="editor", email="editor@test.com", hashed_password=get_password_hash("SecureP@ss123"), role=UserRole.EDITOR, is_active=True)
-        db_session.add_all([admin, editor])
-        db_session.commit()
-
-        return {"site": site, "admin": admin, "editor": editor}
 
     def get_admin_token(self, client: TestClient, site_key: str):
         resp = client.post("/api/v1/auth/login", json={"username": "admin", "password": "SecureP@ss123"}, headers={"X-Site-Key": site_key})
@@ -182,19 +169,6 @@ class TestCategoryCRUD:
 class TestAuthorCRUD:
     """Test author CRUD operations"""
 
-    @pytest.fixture
-    def setup_site(self, db_session: Session):
-        site = Site(site_id="test-site", name="Test Site", domain="test.com", status=SiteStatus.ACTIVE, is_default=True)
-        db_session.add(site)
-        db_session.flush()
-
-        admin = User(site_id=site.id, username="admin", email="admin@test.com", hashed_password=get_password_hash("SecureP@ss123"), role=UserRole.ADMIN, is_active=True)
-        editor = User(site_id=site.id, username="editor", email="editor@test.com", hashed_password=get_password_hash("SecureP@ss123"), role=UserRole.EDITOR, is_active=True)
-        db_session.add_all([admin, editor])
-        db_session.commit()
-
-        return {"site": site, "admin": admin, "editor": editor}
-
     def get_admin_token(self, client: TestClient, site_key: str):
         resp = client.post("/api/v1/auth/login", json={"username": "admin", "password": "SecureP@ss123"}, headers={"X-Site-Key": site_key})
         return resp.json()["access_token"]
@@ -334,25 +308,13 @@ class TestAuthorCRUD:
         db_session.commit()
 
         token = self.get_admin_token(client, "test-site")
-        response = client.delete(f"/api/v1/admin/authors/{author.id}", headers={"Authorization": f"Bearer {token}", "X-Site-Key": "test-site"})
+        response = client.delete(f"/api/v1/admin/authors/{author.id}", headers={"Authorization": f"Bearer {token}", "X-Site_Key": "test-site"})
         assert response.status_code == 400
         assert "articles" in response.json()["detail"].lower()
 
 
 class TestTagCRUD:
     """Test tag CRUD operations"""
-
-    @pytest.fixture
-    def setup_site(self, db_session: Session):
-        site = Site(site_id="test-site", name="Test Site", domain="test.com", status=SiteStatus.ACTIVE, is_default=True)
-        db_session.add(site)
-        db_session.flush()
-
-        admin = User(site_id=site.id, username="admin", email="admin@test.com", hashed_password=get_password_hash("SecureP@ss123"), role=UserRole.ADMIN, is_active=True)
-        db_session.add(admin)
-        db_session.commit()
-
-        return {"site": site, "admin": admin}
 
     def get_admin_token(self, client: TestClient, site_key: str):
         resp = client.post("/api/v1/auth/login", json={"username": "admin", "password": "SecureP@ss123"}, headers={"X-Site-Key": site_key})

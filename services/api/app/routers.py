@@ -3,6 +3,7 @@
 from fastapi import APIRouter
 
 from app.modules.articles.admin_router import router as admin_articles_router
+from app.modules.articles.admin_tags_router import router as admin_tags_router
 from app.modules.articles.router import router as articles_router
 from app.modules.auth.router import router as auth_router
 from app.modules.authors.admin_router import router as admin_authors_router
@@ -23,4 +24,5 @@ api_router.include_router(authors_router)
 api_router.include_router(admin_authors_router)
 api_router.include_router(articles_router)
 api_router.include_router(admin_articles_router)
+api_router.include_router(admin_tags_router)
 api_router.include_router(media_router)

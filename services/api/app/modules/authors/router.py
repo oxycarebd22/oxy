@@ -11,6 +11,20 @@ from app.modules.sites.models import Site
 router = APIRouter(prefix="/authors", tags=["Authors"])
 
 
+@router.get("", response_model=list[AuthorResponse])
+def list_authors(
+    current_site: Site = Depends(get_current_site),
+    db: Session = Depends(get_db),
+) -> list[Author]:
+    """List active authors scoped to the current site."""
+    stmt = (
+        select(Author)
+        .where(Author.site_id == current_site.id, Author.is_active.is_(True))
+        .order_by(Author.name.asc())
+    )
+    return list(db.scalars(stmt).all())
+
+
 @router.get("/{slug}", response_model=AuthorResponse)
 def get_author_by_slug(
     slug: str,

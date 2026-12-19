@@ -22,6 +22,7 @@ ALLOWED_MIME_TYPES = {
     "image/gif": MediaType.IMAGE,
     "image/webp": MediaType.IMAGE,
     "image/svg+xml": MediaType.IMAGE,
+    "image/svg": MediaType.IMAGE,
     "video/mp4": MediaType.VIDEO,
     "video/webm": MediaType.VIDEO,
     "video/quicktime": MediaType.VIDEO,

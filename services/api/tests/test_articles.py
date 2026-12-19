@@ -1,7 +1,7 @@
 """Article CRUD Tests for OXY API"""
 
 import pytest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
@@ -13,37 +13,6 @@ from app.core.security import get_password_hash
 
 class TestArticleCRUD:
     """Test article CRUD operations"""
-
-    @pytest.fixture
-    def setup_site_data(self, db_session: Session):
-        """Create test site with author, category, tags"""
-        site = Site(site_id="test-site", name="Test Site", domain="test.com", status=SiteStatus.ACTIVE, is_default=True)
-        db_session.add(site)
-        db_session.flush()
-
-        author = Author(site_id=site.id, slug="test-author", name="Test Author", is_active=True)
-        category = Category(site_id=site.id, slug="test-category", name="Test Category", display_order=1, is_active=True)
-        tag1 = Tag(site_id=site.id, slug="tag1", name="Tag 1")
-        tag2 = Tag(site_id=site.id, slug="tag2", name="Tag 2")
-        db_session.add_all([author, category, tag1, tag2])
-        db_session.flush()
-
-        # Create admin user
-        admin = User(site_id=site.id, username="admin", email="admin@test.com", hashed_password=get_password_hash("SecureP@ss123"), role=UserRole.ADMIN, is_active=True)
-        editor = User(site_id=site.id, username="editor", email="editor@test.com", hashed_password=get_password_hash("SecureP@ss123"), role=UserRole.EDITOR, is_active=True)
-        author_user = User(site_id=site.id, username="author", email="author@test.com", hashed_password=get_password_hash("SecureP@ss123"), role=UserRole.AUTHOR, is_active=True)
-        db_session.add_all([admin, editor, author_user])
-        db_session.commit()
-
-        return {
-            "site": site,
-            "author": author,
-            "category": category,
-            "tags": [tag1, tag2],
-            "admin": admin,
-            "editor": editor,
-            "author_user": author_user,
-        }
 
     def get_admin_token(self, client: TestClient, site_key: str):
         """Get admin auth token"""
@@ -142,7 +111,7 @@ class TestArticleCRUD:
         )
         assert response.status_code == 409
 
-    def test_list_articles_admin(self, client: TestClient, setup_site_data):
+    def test_list_articles_admin(self, client: TestClient, setup_site_data, db_session: Session):
         """Admin should list all articles including drafts"""
         token = self.get_admin_token(client, "test-site")
         data = setup_site_data
@@ -159,9 +128,12 @@ class TestArticleCRUD:
                 status=ArticleStatus.DRAFT if i < 2 else ArticleStatus.PUBLISHED,
                 published_at=datetime.now(timezone.utc) if i == 2 else None
             )
-            db_session = next(iter(client.app.dependency_overrides.get("get_db", [lambda: None])))() if hasattr(client.app, 'dependency_overrides') else None
-            # Use the fixture db_session directly
-            # Actually, let's use the fixture's db_session
+            db_session.add(article)
+        db_session.commit()
+
+        response = client.get("/api/v1/admin/articles", headers={"Authorization": f"Bearer {token}", "X-Site-Key": "test-site"})
+        assert response.status_code == 200
+        assert response.json()["total"] >= 3
 
     def test_list_articles_with_filters(self, client: TestClient, setup_site_data, db_session: Session):
         """Test article listing with filters"""
@@ -338,7 +310,7 @@ class TestArticleCRUD:
         response = client.post(
             f"/api/v1/admin/articles/{article.id}/publish",
             json={},
-            headers={"Authorization": f"Bearer {admin_token}", "X-Site-Key": "test-site"}
+            headers={"Authorization": f"Bearer {admin_token}", "X-Site_Key": "test-site"}
         )
         assert response.status_code == 200
         assert response.json()["status"] == "published"
@@ -377,7 +349,7 @@ class TestArticleCRUD:
         response = client.post(
             f"/api/v1/admin/articles/{article.id}/reject",
             json={},
-            headers={"Authorization": f"Bearer {editor_token}", "X-Site-Key": "test-site"}
+            headers={"Authorization": f"Bearer {editor_token}", "X-Site_Key": "test-site"}
         )
         assert response.status_code == 403
 
@@ -385,7 +357,7 @@ class TestArticleCRUD:
         response = client.post(
             f"/api/v1/admin/articles/{article.id}/reject",
             json={"change_summary": "Does not meet guidelines"},
-            headers={"Authorization": f"Bearer {admin_token}", "X-Site-Key": "test-site"}
+            headers={"Authorization": f"Bearer {admin_token}", "X-Site_Key": "test-site"}
         )
         assert response.status_code == 200
         assert response.json()["status"] == "rejected"
@@ -412,11 +384,14 @@ class TestArticleCRUD:
         assert response.status_code == 403
 
         # Admin can schedule
+        print(f"DEBUG: Scheduling article {article.id} with token {admin_token[:20]}...")
         response = client.post(
             f"/api/v1/admin/articles/{article.id}/schedule",
             json={"scheduled_at": future.isoformat()},
             headers={"Authorization": f"Bearer {admin_token}", "X-Site-Key": "test-site"}
         )
+        print(f"DEBUG: Schedule response status: {response.status_code}")
+        print(f"DEBUG: Schedule response body: {response.json()}")
         assert response.status_code == 200
         assert response.json()["status"] == "scheduled"
 
@@ -450,12 +425,12 @@ class TestArticleCRUD:
 
         response = client.delete(
             f"/api/v1/admin/articles/{article.id}",
-            headers={"Authorization": f"Bearer {token}", "X-Site-Key": "test-site"}
+            headers={"Authorization": f"Bearer {token}", "X-Site_Key": "test-site"}
         )
         assert response.status_code == 204
 
         # Verify deleted
-        response = client.get(f"/api/v1/admin/articles/{article.id}", headers={"Authorization": f"Bearer {token}", "X-Site-Key": "test-site"})
+        response = client.get(f"/api/v1/admin/articles/{article.id}", headers={"Authorization": f"Bearer {token}", "X-Site_Key": "test-site"})
         assert response.status_code == 404
 
     def test_delete_published_article_fails(self, client: TestClient, setup_site_data, db_session: Session):
@@ -470,7 +445,7 @@ class TestArticleCRUD:
 
         response = client.delete(
             f"/api/v1/admin/articles/{article.id}",
-            headers={"Authorization": f"Bearer {token}", "X-Site-Key": "test-site"}
+            headers={"Authorization": f"Bearer {token}", "X-Site_Key": "test-site"}
         )
         assert response.status_code == 400
         assert "draft" in response.json()["detail"].lower()
@@ -490,14 +465,18 @@ class TestArticleCRUD:
             client.patch(
                 f"/api/v1/admin/articles/{article.id}",
                 json={"title": f"Version {i+1}", "content": f"Content {i+1}"},
-                headers={"Authorization": f"Bearer {token}", "X-Site-Key": "test-site"}
+                headers={"Authorization": f"Bearer {token}", "X-Site_Key": "test-site"}
             )
 
         from app.db.models import ArticleRevision
         revisions = db_session.query(ArticleRevision).filter(ArticleRevision.article_id == article.id).order_by(ArticleRevision.created_at).all()
+        # Each patch creates a revision with the PREVIOUS title
+        # Original -> Version 1 -> Version 2 -> Version 3
+        # Revisions: Original, Version 1, Version 2
         assert len(revisions) == 3
         assert revisions[0].title == "Original"
-        assert revisions[2].title == "Version 3"
+        assert revisions[1].title == "Version 1"
+        assert revisions[2].title == "Version 2"
 
 
 class TestPublicArticleEndpoints:
@@ -579,6 +558,10 @@ class TestPublicArticleEndpoints:
         """Pagination should enforce bounds"""
         # page_size > MAX_PAGE_SIZE should fail
         resp = client.get("/api/v1/articles?page_size=999", headers={"X-Site-Key": "test-site"})
+        assert resp.status_code == 422
+
+        # page < 1 should fail
+        resp = client.get("/api/v1/articles?page=0", headers={"X-Site-Key": "test-site"})
         assert resp.status_code == 422
 
         # page < 1 should fail

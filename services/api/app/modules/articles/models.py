@@ -135,3 +135,16 @@ class ArticleTag(Base):
     # Relationships
     article: Mapped["Article"] = relationship(back_populates="tags")
     tag: Mapped["Tag"] = relationship(back_populates="articles")
+
+    # Computed properties for serialization
+    @property
+    def slug(self) -> str:
+        return self.tag.slug if self.tag else ""
+
+    @property
+    def name(self) -> str:
+        return self.tag.name if self.tag else ""
+
+    @property
+    def color(self) -> str | None:
+        return self.tag.color if self.tag else None

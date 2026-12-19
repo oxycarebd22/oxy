@@ -1,6 +1,7 @@
 """Media Upload and Security Tests for OXY API"""
 
 import pytest
+from datetime import datetime, timezone
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 from io import BytesIO
@@ -14,21 +15,6 @@ from app.core.security import get_password_hash
 class TestMediaUpload:
     """Test media upload validation and security"""
 
-    @pytest.fixture
-    def setup_site(self, db_session: Session):
-        site = Site(site_id="test-site", name="Test Site", domain="test.com", status=SiteStatus.ACTIVE, is_default=True)
-        db_session.add(site)
-        db_session.flush()
-
-        editor = User(site_id=site.id, username="editor", email="editor@test.com", hashed_password=get_password_hash("SecureP@ss123"), role=UserRole.EDITOR, is_active=True)
-        admin = User(site_id=site.id, username="admin", email="admin@test.com", hashed_password=get_password_hash("SecureP@ss123"), role=UserRole.ADMIN, is_active=True)
-        author = Author(site_id=site.id, slug="author", name="Author", is_active=True)
-        category = Category(site_id=site.id, slug="cat", name="Category", display_order=1, is_active=True)
-        db_session.add_all([editor, admin, author, category])
-        db_session.commit()
-
-        return {"site": site, "editor": editor, "admin": admin, "author": author, "category": category}
-
     def get_editor_token(self, client: TestClient, site_key: str):
         resp = client.post("/api/v1/auth/login", json={"username": "editor", "password": "SecureP@ss123"}, headers={"X-Site-Key": site_key})
         return resp.json()["access_token"]
@@ -37,7 +23,7 @@ class TestMediaUpload:
         resp = client.post("/api/v1/auth/login", json={"username": "admin", "password": "SecureP@ss123"}, headers={"X-Site-Key": site_key})
         return resp.json()["access_token"]
 
-    def test_upload_valid_image(self, client: TestClient, setup_site):
+    def test_upload_valid_image(self, client: TestClient, setup_media_site):
         """Valid image should upload successfully"""
         token = self.get_editor_token(client, "test-site")
 
@@ -56,7 +42,7 @@ class TestMediaUpload:
         assert data["file_size"] > 0
         assert "url" in data
 
-    def test_upload_valid_png(self, client: TestClient, setup_site):
+    def test_upload_valid_png(self, client: TestClient, setup_media_site):
         """Valid PNG should upload"""
         token = self.get_editor_token(client, "test-site")
 
@@ -71,7 +57,7 @@ class TestMediaUpload:
         assert response.status_code == 201
         assert response.json()["media_type"] == "image"
 
-    def test_upload_invalid_mime_rejected(self, client: TestClient, setup_site):
+    def test_upload_invalid_mime_rejected(self, client: TestClient, setup_media_site):
         """Invalid MIME type should be rejected"""
         token = self.get_editor_token(client, "test-site")
 
@@ -85,12 +71,13 @@ class TestMediaUpload:
         assert response.status_code == 400
         assert "not allowed" in response.json()["detail"].lower()
 
-    def test_upload_oversized_file_rejected(self, client: TestClient, setup_site):
+    def test_upload_oversized_file_rejected(self, client: TestClient, setup_media_site):
         """File over 50MB should be rejected"""
         token = self.get_editor_token(client, "test-site")
 
-        # Create 51MB file
-        large_content = b"x" * (51 * 1024 * 1024)
+        # Create 51MB file with valid JPEG header
+        jpeg_header = b"\xFF\xD8\xFF\xE0\x00\x10JFIF\x00\x01\x01\x01\x00H\x00H\x00\x00"
+        large_content = jpeg_header + b"x" * (51 * 1024 * 1024 - len(jpeg_header))
         files = {"file": ("large.jpg", BytesIO(large_content), "image/jpeg")}
         response = client.post(
             "/api/v1/admin/media/upload",
@@ -100,13 +87,15 @@ class TestMediaUpload:
         assert response.status_code == 400
         assert "exceeds maximum" in response.json()["detail"].lower()
 
-    def test_upload_oversized_image_rejected(self, client: TestClient, setup_site):
+    def test_upload_oversized_image_rejected(self, client: TestClient, setup_media_site):
         """Image over 10MB should be rejected"""
         token = self.get_editor_token(client, "test-site")
 
-        # Create 11MB JPEG
-        large_content = b"x" * (11 * 1024 * 1024)
+        # Create 11MB JPEG with valid header
+        jpeg_header = b"\xFF\xD8\xFF\xE0\x00\x10JFIF\x00\x01\x01\x01\x00H\x00H\x00\x00"
+        large_content = jpeg_header + b"x" * (11 * 1024 * 1024 - len(jpeg_header))
         files = {"file": ("large.jpg", BytesIO(large_content), "image/jpeg")}
+
         response = client.post(
             "/api/v1/admin/media/upload",
             files=files,
@@ -115,7 +104,7 @@ class TestMediaUpload:
         assert response.status_code == 400
         assert "exceeds maximum" in response.json()["detail"].lower()
 
-    def test_upload_svg_allowed(self, client: TestClient, setup_site):
+    def test_upload_svg_allowed(self, client: TestClient, setup_media_site):
         """SVG should be allowed"""
         token = self.get_editor_token(client, "test-site")
 
@@ -130,7 +119,7 @@ class TestMediaUpload:
         assert response.status_code == 201
         assert response.json()["media_type"] == "image"
 
-    def test_upload_pdf_allowed(self, client: TestClient, setup_site):
+    def test_upload_pdf_allowed(self, client: TestClient, setup_media_site):
         """PDF should be allowed as document"""
         token = self.get_editor_token(client, "test-site")
 
@@ -145,7 +134,7 @@ class TestMediaUpload:
         assert response.status_code == 201
         assert response.json()["media_type"] == "document"
 
-    def test_upload_video_allowed(self, client: TestClient, setup_site):
+    def test_upload_video_allowed(self, client: TestClient, setup_media_site):
         """Video should be allowed"""
         token = self.get_editor_token(client, "test-site")
 
@@ -161,10 +150,10 @@ class TestMediaUpload:
         assert response.status_code == 201
         assert response.json()["media_type"] == "video"
 
-    def test_author_cannot_upload(self, client: TestClient, setup_site, db_session: Session):
+    def test_author_cannot_upload(self, client: TestClient, setup_media_site, db_session: Session):
         """Author role should not upload media"""
         # Create author user
-        author_user = User(site_id=setup_site["site"].id, username="author", email="author@test.com", hashed_password=get_password_hash("SecureP@ss123"), role=UserRole.AUTHOR, is_active=True)
+        author_user = User(site_id=setup_media_site["site"].id, username="author", email="author@test.com", hashed_password=get_password_hash("SecureP@ss123"), role=UserRole.AUTHOR, is_active=True)
         db_session.add(author_user)
         db_session.commit()
 
@@ -181,49 +170,49 @@ class TestMediaUpload:
         )
         assert response.status_code == 403
 
-    def test_list_media(self, client: TestClient, setup_site, db_session: Session):
+    def test_list_media(self, client: TestClient, setup_media_site, db_session: Session):
         """List media files"""
         from app.db.models import Media, MediaType
-        media1 = Media(site_id=setup_site["site"].id, article_id=None, uploaded_by_id=setup_site["editor"].id, storage_key="test/key1.jpg", original_filename="test1.jpg", mime_type="image/jpeg", media_type=MediaType.IMAGE, file_size=1000, width=100, height=100, is_processed=True)
-        media2 = Media(site_id=setup_site["site"].id, article_id=None, uploaded_by_id=setup_site["editor"].id, storage_key="test/key2.png", original_filename="test2.png", mime_type="image/png", media_type=MediaType.IMAGE, file_size=2000, width=200, height=200, is_processed=True)
+        media1 = Media(site_id=setup_media_site["site"].id, article_id=None, uploaded_by_id=setup_media_site["editor"].id, storage_key="test/key1.jpg", original_filename="test1.jpg", mime_type="image/jpeg", media_type=MediaType.IMAGE, file_size=1000, width=100, height=100, is_processed=True)
+        media2 = Media(site_id=setup_media_site["site"].id, article_id=None, uploaded_by_id=setup_media_site["editor"].id, storage_key="test/key2.png", original_filename="test2.png", mime_type="image/png", media_type=MediaType.IMAGE, file_size=2000, width=200, height=200, is_processed=True)
         db_session.add_all([media1, media2])
         db_session.commit()
 
         token = self.get_editor_token(client, "test-site")
-        response = client.get("/api/v1/admin/media", headers={"Authorization": f"Bearer {token}", "X-Site-Key": "test-site"})
+        response = client.get("/api/v1/admin/media", headers={"Authorization": f"Bearer {token}", "X-Site_Key": "test-site"})
         assert response.status_code == 200
         assert response.json()["total"] >= 2
 
-    def test_delete_media(self, client: TestClient, setup_site, db_session: Session):
+    def test_delete_media(self, client: TestClient, setup_media_site, db_session: Session):
         """Delete media file"""
         from app.db.models import Media, MediaType
-        media = Media(site_id=setup_site["site"].id, article_id=None, uploaded_by_id=setup_site["editor"].id, storage_key="test/delete.jpg", original_filename="delete.jpg", mime_type="image/jpeg", media_type=MediaType.IMAGE, file_size=1000, is_processed=True)
+        media = Media(site_id=setup_media_site["site"].id, article_id=None, uploaded_by_id=setup_media_site["editor"].id, storage_key="test/delete.jpg", original_filename="delete.jpg", mime_type="image/jpeg", media_type=MediaType.IMAGE, file_size=1000, is_processed=True)
         db_session.add(media)
         db_session.commit()
         db_session.refresh(media)
 
         token = self.get_editor_token(client, "test-site")
-        response = client.delete(f"/api/v1/admin/media/{media.id}", headers={"Authorization": f"Bearer {token}", "X-Site-Key": "test-site"})
+        response = client.delete(f"/api/v1/admin/media/{media.id}", headers={"Authorization": f"Bearer {token}", "X-Site_Key": "test-site"})
         assert response.status_code == 204
 
-        response = client.get(f"/api/v1/admin/media", headers={"Authorization": f"Bearer {token}", "X-Site-Key": "test-site"})
+        response = client.get(f"/api/v1/admin/media", headers={"Authorization": f"Bearer {token}", "X-Site_Key": "test-site"})
         items = response.json()["items"]
         assert media.id not in [m["id"] for m in items]
 
-    def test_delete_media_attached_to_article_fails(self, client: TestClient, setup_site, db_session: Session):
+    def test_delete_media_attached_to_article_fails(self, client: TestClient, setup_media_site, db_session: Session):
         """Cannot delete media attached to article"""
         from app.db.models import Media, MediaType, Article, ArticleStatus
-        article = Article(site_id=setup_site["site"].id, author_id=setup_site["author"].id, category_id=setup_site["category"].id, slug="article-with-media", title="Article", content="Content", status=ArticleStatus.PUBLISHED, published_at=datetime.now(timezone.utc))
+        article = Article(site_id=setup_media_site["site"].id, author_id=setup_media_site["author"].id, category_id=setup_media_site["category"].id, slug="article-with-media", title="Article", content="Content", status=ArticleStatus.PUBLISHED, published_at=datetime.now(timezone.utc))
         db_session.add(article)
         db_session.flush()
 
-        media = Media(site_id=setup_site["site"].id, article_id=article.id, uploaded_by_id=setup_site["editor"].id, storage_key="test/attached.jpg", original_filename="attached.jpg", mime_type="image/jpeg", media_type=MediaType.IMAGE, file_size=1000, is_processed=True)
+        media = Media(site_id=setup_media_site["site"].id, article_id=article.id, uploaded_by_id=setup_media_site["editor"].id, storage_key="test/attached.jpg", original_filename="attached.jpg", mime_type="image/jpeg", media_type=MediaType.IMAGE, file_size=1000, is_processed=True)
         db_session.add(media)
         db_session.commit()
         db_session.refresh(media)
 
         token = self.get_editor_token(client, "test-site")
-        response = client.delete(f"/api/v1/admin/media/{media.id}", headers={"Authorization": f"Bearer {token}", "X-Site-Key": "test-site"})
+        response = client.delete(f"/api/v1/admin/media/{media.id}", headers={"Authorization": f"Bearer {token}", "X-Site_Key": "test-site"})
         assert response.status_code == 400
         assert "attached" in response.json()["detail"].lower()
 
@@ -272,23 +261,27 @@ class TestSecurityHeaders:
 class TestSQLInjectionProtection:
     """Test SQL injection protection"""
 
-    def test_sql_injection_in_filters(self, client: TestClient, setup_site, db_session: Session):
+    def get_admin_token(self, client: TestClient, site_key: str):
+        resp = client.post("/api/v1/auth/login", json={"username": "admin", "password": "SecureP@ss123"}, headers={"X-Site-Key": site_key})
+        return resp.json()["access_token"]
+
+    def test_sql_injection_in_filters(self, client: TestClient, setup_media_site, db_session: Session):
         """SQL injection in query params should be neutralized"""
-        token = get_admin_token(client, "test-site")
+        token = self.get_admin_token(client, "test-site")
 
         # Try SQL injection in category filter
         response = client.get(
             "/api/v1/articles?category_slug=test' OR '1'='1",
-            headers={"X-Site-Key": "test-site"}
+            headers={"X-Site_Key": "test-site"}
         )
         # Should not crash, should return empty or 404
         assert response.status_code in [200, 404, 422]
 
-    def test_sql_injection_in_slug(self, client: TestClient, setup_site, db_session: Session):
+    def test_sql_injection_in_slug(self, client: TestClient, setup_media_site, db_session: Session):
         """SQL injection in slug should be neutralized"""
         response = client.get(
             "/api/v1/articles/test'; DROP TABLE articles;--",
-            headers={"X-Site-Key": "test-site"}
+            headers={"X-Site_Key": "test-site"}
         )
         assert response.status_code in [200, 404, 422]
 
@@ -296,10 +289,14 @@ class TestSQLInjectionProtection:
 class TestXSSProtection:
     """Test XSS protection in content"""
 
-    def test_script_tags_in_article_content(self, client: TestClient, setup_site, db_session: Session):
+    def get_admin_token(self, client: TestClient, site_key: str):
+        resp = client.post("/api/v1/auth/login", json={"username": "admin", "password": "SecureP@ss123"}, headers={"X-Site-Key": site_key})
+        return resp.json()["access_token"]
+
+    def test_script_tags_in_article_content(self, client: TestClient, setup_media_site, db_session: Session):
         """Script tags in article content should be handled safely"""
-        token = get_admin_token(client, "test-site")
-        data = setup_site
+        token = self.get_admin_token(client, "test-site")
+        data = setup_media_site
 
         # Create article with script tag
         response = client.post(
@@ -311,7 +308,7 @@ class TestXSSProtection:
                 "author_id": data["author"].id,
                 "category_id": data["category"].id,
             },
-            headers={"Authorization": f"Bearer {token}", "X-Site-Key": "test-site"}
+            headers={"Authorization": f"Bearer {token}", "X-Site_Key": "test-site"}
         )
         # Should accept (content stored as-is, frontend sanitizes on render)
         assert response.status_code == 201
