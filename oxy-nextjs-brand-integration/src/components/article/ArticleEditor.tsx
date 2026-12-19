@@ -1,25 +1,23 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useRouter, useParams } from "next/navigation";
+import { AdminLayout } from "@/app/admin/layout";
+import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { Textarea } from "@/components/ui/Textarea";
 import { Select } from "@/components/ui/Select";
+import { Badge, StatusBadge } from "@/components/ui/Badge";
 import { getAdminArticle, getAdminCategories, getAdminAuthors, createArticle, updateArticle, submitArticleForReview, approveArticle, publishArticle, archiveArticle, rejectArticle, deleteArticle, scheduleArticle } from "@/lib/services";
 import type { ArticleAdmin, Category, Author } from "@/lib/types";
-import { Loader2, Save, AlertTriangle, CheckCircle, Clock, Calendar, Eye, Edit, Trash2, MoreVertical, ChevronLeft, Send, Check, X, Archive, Flag } from "lucide-react";
+import { Plus, Save, AlertTriangle, CheckCircle, Clock, Calendar, Eye, Edit, Trash2, MoreVertical, ChevronLeft, Send, Check, X, Archive, Flag } from "lucide-react";
 import Link from "next/link";
 import { formatDate } from "@/lib/utils";
 import { renderMarkdownToReact } from "@/lib/markdown";
+import { useState, useEffect } from "react";
+import { useRouter, useParams } from "next/navigation";
+import { cn } from "@/lib/utils";
 
-interface ArticleEditorProps {
-  article?: ArticleAdmin;
-  categories: Category[];
-  authors: Author[];
-  params: Promise<{ id?: string }>;
-}
-
-export function ArticleEditor({ article, categories, authors }: ArticleEditorProps) {
+export function ArticleEditor({ article, categories, authors, routeParams }: ArticleEditorProps) {
   const router = useRouter();
   const params = useParams();
   const isNew = !params.id || params.id === "new";
@@ -57,7 +55,7 @@ export function ArticleEditor({ article, categories, authors }: ArticleEditorPro
     is_featured: false,
     allow_comments: true,
     tag_ids: [] as number[],
-    status: "draft" as const,
+    status: "draft" as "draft" | "in_review" | "approved" | "published" | "scheduled" | "archived" | "rejected",
     scheduled_at: "",
     change_summary: "",
   });
@@ -69,7 +67,7 @@ export function ArticleEditor({ article, categories, authors }: ArticleEditorPro
         slug: article.slug,
         excerpt: article.excerpt || "",
         content: article.content,
-        content_format: article.content_format,
+        content_format: article.content_format as "html" | "markdown",
         author_id: article.author.id.toString(),
         category_id: article.category?.id.toString() || "",
         featured_image_url: article.featured_image_url || "",
@@ -90,7 +88,7 @@ export function ArticleEditor({ article, categories, authors }: ArticleEditorPro
         is_featured: article.is_featured,
         allow_comments: article.allow_comments,
         tag_ids: article.tags.map(t => t.id),
-        status: article.status,
+        status: article.status as "draft" | "in_review" | "approved" | "published" | "scheduled" | "archived" | "rejected",
         scheduled_at: article.scheduled_at ? article.scheduled_at.slice(0, 16) : "",
         change_summary: "",
       });
@@ -137,42 +135,60 @@ export function ArticleEditor({ article, categories, authors }: ArticleEditorPro
     setError("");
     setSuccess("");
 
-    try {
-      let result: ArticleAdmin;
+    const actionType = action;
 
-      if (action === "save") {
-        if (isNew) {
-          result = await createArticle(formData as any);
-        } else {
-          result = await updateArticle(articleId!, formData as any);
-        }
-      } else if (action === "submit") {
-        result = await submitArticleForReview(articleId!, formData.change_summary);
-      } else if (action === "approve") {
-        result = await approveArticle(articleId!, formData.change_summary);
-      } else if (action === "publish") {
-        result = await publishArticle(articleId!, formData.change_summary);
-      } else if (action === "archive") {
-        result = await archiveArticle(articleId!, formData.change_summary);
-        router.push("/admin/articles");
-        return;
-      } else if (action === "reject") {
-        result = await rejectArticle(articleId!, formData.change_summary);
-      } else if (action === "schedule") {
-        if (!formData.scheduled_at) {
-          setError("Please set a scheduled date and time");
-          setSaving(false);
-          return;
-        }
-        result = await scheduleArticle(articleId!, formData.scheduled_at);
-      } else if (action === "delete") {
+    try {
+      if (actionType === "delete") {
         await deleteArticle(articleId!);
         router.push("/admin/articles");
+        setSuccess("Article deleted successfully!");
+        setSaving(false);
         return;
       }
 
-      setSuccess(`Article ${action === "delete" ? "deleted" : action === "save" ? (isNew ? "created" : "updated") : action}d successfully!`);
-      if (action === "save" && isNew) {
+      let result: ArticleAdmin;
+
+      switch (actionType) {
+        case "save":
+          if (isNew) {
+            result = await createArticle(formData as any);
+          } else {
+            result = await updateArticle(articleId!, formData as any);
+          }
+          break;
+        case "submit":
+          result = await submitArticleForReview(articleId!, formData.change_summary);
+          break;
+        case "approve":
+          result = await approveArticle(articleId!, formData.change_summary);
+          break;
+        case "publish":
+          result = await publishArticle(articleId!, formData.change_summary);
+          break;
+        case "archive":
+          result = await archiveArticle(articleId!, formData.change_summary);
+          router.push("/admin/articles");
+          return;
+        case "reject":
+          result = await rejectArticle(articleId!, formData.change_summary);
+          break;
+        case "schedule":
+          if (!formData.scheduled_at) {
+            setError("Please set a scheduled date and time");
+            setSaving(false);
+            return;
+          }
+          result = await scheduleArticle(articleId!, formData.scheduled_at);
+          break;
+        default:
+          throw new Error(`Unknown action: ${actionType}`);
+      }
+
+      // For non-delete actions, result is guaranteed to be assigned
+      const actionLabel = actionType === "save" ? (isNew ? "created" : "updated") : actionType;
+
+      setSuccess(`Article ${actionLabel}d successfully!`);
+      if (actionType === "save" && isNew) {
         router.push(`/admin/articles/${result.id}`);
       } else {
         setFormData(prev => ({ ...prev, status: result.status, updated_at: result.updated_at }));
@@ -296,9 +312,8 @@ export function ArticleEditor({ article, categories, authors }: ArticleEditorPro
                   onChange={(e) => handleChange("category_id", e.target.value)}
                 />
 
-                <Input
+                <Textarea
                   label="Excerpt"
-                  type="textarea"
                   value={formData.excerpt}
                   onChange={(e) => handleChange("excerpt", e.target.value)}
                   placeholder="Brief summary for listings and SEO"
@@ -363,14 +378,14 @@ export function ArticleEditor({ article, categories, authors }: ArticleEditorPro
                 <h3 className="text-lg font-semibold">SEO & Social</h3>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Input label="Meta Title" value={formData.meta_title} onChange={(e) => handleChange("meta_title", e.target.value)} placeholder="Defaults to article title" maxLength={60} />
-                  <Input label="Meta Description" value={formData.meta_description} onChange={(e) => handleChange("meta_description", e.target.value)} placeholder="Defaults to excerpt" maxLength={160} type="textarea" rows={2} />
+                  <Textarea label="Meta Description" value={formData.meta_description} onChange={(e) => handleChange("meta_description", e.target.value)} placeholder="Defaults to excerpt" maxLength={160} rows={2} />
                   <Input label="Canonical URL" value={formData.canonical_url} onChange={(e) => handleChange("canonical_url", e.target.value)} placeholder="https://example.com/articles/slug" />
                   <Input label="OG Title" value={formData.og_title} onChange={(e) => handleChange("og_title", e.target.value)} maxLength={60} />
-                  <Input label="OG Description" value={formData.og_description} onChange={(e) => handleChange("og_description", e.target.value)} maxLength={160} type="textarea" rows={2} />
+                  <Textarea label="OG Description" value={formData.og_description} onChange={(e) => handleChange("og_description", e.target.value)} placeholder="Defaults to excerpt" maxLength={160} rows={2} />
                   <Input label="OG Image URL" value={formData.og_image_url} onChange={(e) => handleChange("og_image_url", e.target.value)} placeholder="https://example.com/og-image.png" />
                   <Select label="Twitter Card" options={[{ value: "summary", label: "Summary" }, { value: "summary_large_image", label: "Summary Large Image" }]} value={formData.twitter_card} onChange={(e) => handleChange("twitter_card", e.target.value)} />
                   <Input label="Twitter Title" value={formData.twitter_title} onChange={(e) => handleChange("twitter_title", e.target.value)} maxLength={70} />
-                  <Input label="Twitter Description" value={formData.twitter_description} onChange={(e) => handleChange("twitter_description", e.target.value)} maxLength={200} type="textarea" rows={2} />
+                  <Textarea label="Twitter Description" value={formData.twitter_description} onChange={(e) => handleChange("twitter_description", e.target.value)} maxLength={200} rows={2} />
                   <Input label="Twitter Image URL" value={formData.twitter_image_url} onChange={(e) => handleChange("twitter_image_url", e.target.value)} placeholder="https://example.com/twitter-image.png" />
                 </div>
 
@@ -542,4 +557,9 @@ export function ArticleEditor({ article, categories, authors }: ArticleEditorPro
   );
 }
 
-import { StatusBadge } from "@/components/ui/Badge";
+interface ArticleEditorProps {
+  article?: ArticleAdmin;
+  categories: Category[];
+  authors: Author[];
+  routeParams?: Promise<{ id?: string }>;
+}

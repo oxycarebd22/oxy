@@ -5,6 +5,7 @@ import { ArticleCard } from "@/components/article/ArticleCard";
 import { Button } from "@/components/ui/Button";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import { getSite, getArticles, getCategories } from "@/lib/services";
+import { Label } from "@/components/ui/Label";
 import type { Site, Category, ArticleSummary, PaginatedResponse } from "@/lib/types";
 import { ChevronLeft, ChevronRight, Filter, X } from "lucide-react";
 import Link from "next/link";
@@ -29,7 +30,7 @@ export default function ArticlesPage() {
             category_slug: searchParams.get("category_slug") || undefined,
             author_slug: searchParams.get("author_slug") || undefined,
             tag_slug: searchParams.get("tag_slug") || undefined,
-            featured: searchParams.get("featured") || undefined,
+            featured: searchParams.get("featured") === "true" ? true : undefined,
             page: searchParams.get("page") ? parseInt(searchParams.get("page")!) : undefined,
           }),
           getCategories(),

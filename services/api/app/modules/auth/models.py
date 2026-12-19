@@ -5,7 +5,8 @@ from sqlalchemy import Boolean, ForeignKey, Index, String, UniqueConstraint
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.db.base import Base, TimestampMixin
+from app.db.session import Base
+from app.db.base import TimestampMixin
 
 
 class UserRole(str, enum.Enum):

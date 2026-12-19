@@ -4,8 +4,6 @@ import DOMPurify from "dompurify";
 marked.setOptions({
   gfm: true,
   breaks: true,
-  headerIds: true,
-  mangle: false,
 });
 
 export function renderMarkdown(content: string): string {

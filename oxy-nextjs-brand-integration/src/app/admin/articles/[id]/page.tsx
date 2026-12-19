@@ -22,10 +22,10 @@ export default async function ArticleEditorPage({ params }: ArticleEditorPagePro
   ]);
 
   if (!articleId) {
-    return <ArticleEditor categories={categories} authors={authors} params={params} />;
+    return <ArticleEditor categories={categories} authors={authors} routeParams={params} />;
   }
 
   const article = await getAdminArticle(articleId);
 
-  return <ArticleEditor article={article} categories={categories} authors={authors} params={params} />;
+  return <ArticleEditor article={article} categories={categories} authors={authors} routeParams={params} />;
 }

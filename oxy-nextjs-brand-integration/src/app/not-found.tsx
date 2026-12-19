@@ -9,7 +9,10 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Page Not Found",
   description: "The page you're looking for doesn't exist or has been moved.",
-  robots: { noindex: true },
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 interface NotFoundPageProps {
@@ -52,18 +55,14 @@ export default function NotFoundPage({ site }: NotFoundPageProps) {
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Button asChild>
-                <Link href="/articles">
-                  <Search className="h-4 w-4 mr-2" />
-                  Browse Articles
-                </Link>
-              </Button>
-              <Button variant="ghost" asChild>
-                <Link href="/">
-                  <Home className="h-4 w-4 mr-2" />
-                  Go Home
-                </Link>
-              </Button>
+              <Link href="/articles" className="btn-primary">
+                <Search className="h-4 w-4 mr-2" />
+                Browse Articles
+              </Link>
+              <Link href="/" className="btn-ghost">
+                <Home className="h-4 w-4 mr-2" />
+                Go Home
+              </Link>
             </div>
 
             <div className="mt-12 p-6 bg-oxy-navy-900/50 border border-oxy-border rounded-xl">

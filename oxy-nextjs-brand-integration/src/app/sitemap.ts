@@ -12,15 +12,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
 
   const staticPages = [
-    { url: siteUrl, lastModified: new Date(), changeFrequency: "daily", priority: 1 },
-    { url: `${siteUrl}/articles`, lastModified: new Date(), changeFrequency: "daily", priority: 0.8 },
-    { url: `${siteUrl}/categories`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.6 },
-    { url: `${siteUrl}/authors`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.6 },
-    { url: `${siteUrl}/about`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.4 },
-    { url: `${siteUrl}/contact`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.4 },
-    { url: `${siteUrl}/privacy`, lastModified: new Date(), changeFrequency: "yearly", priority: 0.2 },
-    { url: `${siteUrl}/terms`, lastModified: new Date(), changeFrequency: "yearly", priority: 0.2 },
-    { url: `${siteUrl}/disclaimer`, lastModified: new Date(), changeFrequency: "yearly", priority: 0.2 },
+    { url: siteUrl, lastModified: new Date(), changeFrequency: "daily" as const, priority: 1 },
+    { url: `${siteUrl}/articles`, lastModified: new Date(), changeFrequency: "daily" as const, priority: 0.8 },
+    { url: `${siteUrl}/categories`, lastModified: new Date(), changeFrequency: "weekly" as const, priority: 0.6 },
+    { url: `${siteUrl}/authors`, lastModified: new Date(), changeFrequency: "weekly" as const, priority: 0.6 },
+    { url: `${siteUrl}/about`, lastModified: new Date(), changeFrequency: "monthly" as const, priority: 0.4 },
+    { url: `${siteUrl}/contact`, lastModified: new Date(), changeFrequency: "monthly" as const, priority: 0.4 },
+    { url: `${siteUrl}/privacy`, lastModified: new Date(), changeFrequency: "yearly" as const, priority: 0.2 },
+    { url: `${siteUrl}/terms`, lastModified: new Date(), changeFrequency: "yearly" as const, priority: 0.2 },
+    { url: `${siteUrl}/disclaimer`, lastModified: new Date(), changeFrequency: "yearly" as const, priority: 0.2 },
   ];
 
   const articleUrls = articles.items.map((article) => ({

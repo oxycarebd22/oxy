@@ -13,13 +13,19 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 export default function CategoryPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ page?: string }> }) {
-  const { slug } = params;
+  const [slug, setSlug] = useState<string>("");
+  const [page, setPage] = useState<string>("1");
   const [site, setSite] = useState<Site | null>(null);
   const [category, setCategory] = useState<Category | null>(null);
   const [articles, setArticles] = useState<PaginatedResponse<ArticleSummary> | null>(null);
   const [allCategories, setAllCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    params.then(p => setSlug(p.slug));
+    searchParams.then(p => setPage(p.page || "1"));
+  }, [params, searchParams]);
 
   useEffect(() => {
     async function fetchData() {
@@ -144,23 +150,23 @@ export default function CategoryPage({ params, searchParams }: { params: Promise
 
       <section className="py-12 lg:py-16">
         <div className="oxy-container">
-          {articles.items.length > 0 ? (
+          {(articles?.items?.length ?? 0) > 0 ? (
             <>
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {articles.items.map((article) => (
+                {articles?.items?.map((article) => (
                   <ArticleCard key={article.id} article={article} variant="default" />
                 ))}
               </div>
 
-              {articles.pages > 1 && (
+              {(articles?.pages ?? 1) > 1 && (
                 <nav className="mt-12 flex items-center justify-center gap-2" aria-label="Pagination">
                   <Button variant="secondary" size="sm" disabled aria-label="Previous page">
                     <ChevronLeft className="h-4 w-4" />
                   </Button>
                   <span className="px-4 text-oxy-muted">
-                    Page 1 of {articles.pages}
+                    Page 1 of {articles?.pages ?? 1}
                   </span>
-                  <Button variant="secondary" size="sm" disabled={articles.pages <= 1} aria-label="Next page">
+                  <Button variant="secondary" size="sm" disabled={(articles?.pages ?? 1) <= 1} aria-label="Next page">
                     <ChevronRight className="h-4 w-4" />
                   </Button>
                 </nav>

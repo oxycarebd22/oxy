@@ -35,12 +35,10 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
               <RotateCcw className="h-4 w-4 mr-2" />
               Try Again
             </Button>
-            <Button variant="ghost" asChild className="w-full sm:w-auto">
-              <Link href="/">
-                <Home className="h-4 w-4 mr-2" />
-                Go Home
-              </Link>
-            </Button>
+            <Link href="/" className="btn-ghost w-full sm:w-auto">
+              <Home className="h-4 w-4 mr-2" />
+              Go Home
+            </Link>
           </div>
 
           {process.env.NODE_ENV === "development" && error.digest && (

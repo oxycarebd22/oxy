@@ -32,6 +32,7 @@ export interface Author {
   github_url: string | null;
   website_url: string | null;
   is_active: boolean;
+  email: string | null;
 }
 
 export interface CreateAuthor extends Omit<Author, "id"> {}
@@ -89,6 +90,7 @@ export interface ArticleSummary {
     slug: string;
     name: string;
   } | null;
+  tags: Tag[];
 }
 
 export interface ArticleDetail extends ArticleSummary {

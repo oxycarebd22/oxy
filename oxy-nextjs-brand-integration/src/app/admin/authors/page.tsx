@@ -29,6 +29,7 @@ export default function AdminAuthorsPage() {
     website_url: "",
     is_active: true,
     user_id: "",
+    email: "",
   });
   const [formLoading, setFormLoading] = useState(false);
   const [formError, setFormError] = useState("");
@@ -60,6 +61,7 @@ export default function AdminAuthorsPage() {
       website_url: "",
       is_active: true,
       user_id: "",
+      email: "",
     });
     setEditingAuthor(null);
     setShowForm(false);
@@ -100,6 +102,7 @@ export default function AdminAuthorsPage() {
       website_url: author.website_url || "",
       is_active: author.is_active,
       user_id: "",
+      email: author.email || "",
     });
     setShowForm(true);
   };
@@ -210,6 +213,13 @@ export default function AdminAuthorsPage() {
                 value={formData.avatar_url}
                 onChange={(e) => setFormData({ ...formData, avatar_url: e.target.value })}
                 placeholder="https://example.com/avatar.jpg"
+              />
+
+              <Input
+                label="Email"
+                value={formData.email}
+                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                placeholder="author@example.com"
               />
 
               <h4 className="text-sm font-medium text-oxy-muted border-t border-oxy-border pt-4">Social Links</h4>

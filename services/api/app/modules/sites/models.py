@@ -4,7 +4,8 @@ from sqlalchemy import Boolean, String, Text, UniqueConstraint
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.db.base import Base, TimestampMixin
+from app.db.session import Base
+from app.db.base import TimestampMixin
 
 
 class SiteStatus(str, enum.Enum):

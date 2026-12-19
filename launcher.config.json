@@ -1,0 +1,61 @@
+{
+  "project": {
+    "name": "OXY",
+    "root": "."
+  },
+  "backend": {
+    "directory": "services/api",
+    "venvDirectory": "services/api/.venv",
+    "entryPoint": "app.main:app",
+    "host": "127.0.0.1",
+    "port": 8000,
+    "healthEndpoint": "/health",
+    "startCommand": "uvicorn app.main:app --reload --host 127.0.0.1 --port 8000",
+    "requirementsFile": "services/api/requirements.txt",
+    "envFile": "services/api/.env"
+  },
+  "frontend": {
+    "directory": "oxy-nextjs-brand-integration",
+    "host": "127.0.0.1",
+    "port": 3000,
+    "healthEndpoint": "/",
+    "startCommand": "npm run dev",
+    "packageJson": "oxy-nextjs-brand-integration/package.json",
+    "envFile": "oxy-nextjs-brand-integration/.env.local"
+  },
+  "database": {
+    "type": "postgresql",
+    "dockerContainerName": "adsense-db",
+    "host": "127.0.0.1",
+    "port": 5432,
+    "name": "adsense_publishing",
+    "user": "postgres",
+    "windowsServiceNames": ["postgresql-x64-15", "postgresql-x64-16", "postgresql-x64-17", "postgresql"]
+  },
+  "alembic": {
+    "directory": "services/api",
+    "configFile": "services/api/alembic.ini",
+    "upgradeCommand": "alembic upgrade head"
+  },
+  "healthCheck": {
+    "backendTimeoutSeconds": 60,
+    "frontendTimeoutSeconds": 60,
+    "databaseTimeoutSeconds": 30,
+    "retryIntervalSeconds": 2
+  },
+  "browser": {
+    "autoOpen": true,
+    "url": "http://127.0.0.1:3000"
+  },
+  "logging": {
+    "directory": "logs",
+    "backendLog": "logs/backend.log",
+    "frontendLog": "logs/frontend.log",
+    "launcherLog": "logs/launcher.log",
+    "maxLogSizeMB": 10,
+    "maxLogFiles": 5
+  },
+  "processTracking": {
+    "pidFile": "logs/launcher-pids.json"
+  }
+}

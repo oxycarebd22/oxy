@@ -12,7 +12,11 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 
 export default function AuthorPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = params;
+  const [slug, setSlug] = useState<string>("");
+
+  useEffect(() => {
+    params.then(p => setSlug(p.slug));
+  }, [params]);
   const [site, setSite] = useState<Site | null>(null);
   const [author, setAuthor] = useState<Author | null>(null);
   const [articles, setArticles] = useState<PaginatedResponse<ArticleSummary> | null>(null);
@@ -43,7 +47,10 @@ export default function AuthorPage({ params }: { params: Promise<{ slug: string 
         setLoading(false);
       }
     }
-    fetchData();
+
+    if (slug) {
+      fetchData();
+    }
   }, [slug]);
 
   if (loading) {
@@ -163,12 +170,12 @@ export default function AuthorPage({ params }: { params: Promise<{ slug: string 
         <div className="oxy-container max-w-4xl">
           <div className="flex items-center justify-between mb-8">
             <h2 className="text-2xl font-bold">Articles by {author.name}</h2>
-            <span className="text-oxy-muted">{articles.total} article{articles.total !== 1 ? "s" : ""}</span>
+            <span className="text-oxy-muted">{articles?.total ?? 0} article{articles?.total !== 1 ? "s" : ""}</span>
           </div>
 
-          {articles.items.length > 0 ? (
+          {(articles?.items?.length ?? 0) > 0 ? (
             <div className="space-y-6">
-              {articles.items.map((article) => (
+              {articles?.items?.map((article) => (
                 <ArticleCard key={article.id} article={article} variant="compact" />
               ))}
             </div>

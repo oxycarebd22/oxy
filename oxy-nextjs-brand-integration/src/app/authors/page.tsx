@@ -4,7 +4,8 @@ import { Card } from "@/components/ui/Card";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import { getSite, getAuthors } from "@/lib/services";
 import type { Site, Author } from "@/lib/types";
-import { User, ChevronRight } from "lucide-react";
+import { User, ChevronRight, ChevronLeft } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 
 export const metadata: Metadata = {

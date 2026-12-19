@@ -3,9 +3,9 @@ import { MainLayout } from "@/components/layout/MainLayout";
 import { ArticleCard } from "@/components/article/ArticleCard";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
-import { WebSiteJsonLd } from "@/components/seo/JsonLd";
+import { WebSiteJsonLd, ArticleJsonLd } from "@/components/seo/JsonLd";
 import { getSite, getArticles, getCategories } from "@/lib/services";
-import type { Site, Category, ArticleSummary } from "@/lib/types";
+import type { Site, Category, ArticleSummary, ArticleDetail } from "@/lib/types";
 import { ArrowRight, BookOpen, Code, Shield, Zap, ChevronRight } from "lucide-react";
 import Link from "next/link";
 
@@ -47,7 +47,9 @@ export default async function HomePage() {
   return (
     <MainLayout>
       <WebSiteJsonLd site={site} />
-      <ArticleJsonLd article={featuredArticles[0]} site={site} />
+      {featuredArticles.length > 0 && (
+        <ArticleJsonLd article={featuredArticles[0] as ArticleDetail} site={site} />
+      )}
 
       <section className="relative overflow-hidden py-20 lg:py-32">
         <div className="oxy-container">
@@ -63,12 +65,12 @@ export default async function HomePage() {
               Written by developers, for developers.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Button size="lg" asChild>
-                <Link href="/articles">Explore Articles <ArrowRight className="h-4 w-4" /></Link>
-              </Button>
-              <Button variant="ghost" size="lg" asChild>
-                <Link href="/categories">Browse Categories</Link>
-              </Button>
+              <Link href="/articles" className="btn-primary btn-lg">
+                Explore Articles <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link href="/categories" className="btn-ghost btn-lg">
+                Browse Categories
+              </Link>
             </div>
           </div>
         </div>
@@ -101,11 +103,9 @@ export default async function HomePage() {
                 <h2 className="text-2xl sm:text-3xl font-bold">Featured Articles</h2>
                 <p className="text-oxy-muted mt-1">Hand-picked content from our editorial team</p>
               </div>
-              <Button variant="ghost" asChild>
-                <Link href="/articles?featured=true">
-                  View All <ChevronRight className="h-4 w-4" />
-                </Link>
-              </Button>
+              <Link href="/articles?featured=true" className="btn-ghost">
+                View All <ChevronRight className="h-4 w-4" />
+              </Link>
             </div>
 
             <div className="space-y-6">
@@ -124,11 +124,9 @@ export default async function HomePage() {
               <h2 className="text-2xl sm:text-3xl font-bold">Latest Articles</h2>
               <p className="text-oxy-muted mt-1">Fresh content published regularly</p>
             </div>
-            <Button variant="ghost" asChild>
-              <Link href="/articles">
+              <Link href="/articles" className="btn-ghost">
                 View All <ChevronRight className="h-4 w-4" />
               </Link>
-            </Button>
           </div>
 
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -146,11 +144,9 @@ export default async function HomePage() {
               <h2 className="text-2xl sm:text-3xl font-bold">Categories</h2>
               <p className="text-oxy-muted mt-1">Browse articles by topic</p>
             </div>
-            <Button variant="ghost" asChild>
-              <Link href="/categories">
+              <Link href="/categories" className="btn-ghost">
                 View All <ChevronRight className="h-4 w-4" />
               </Link>
-            </Button>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -212,5 +208,3 @@ export default async function HomePage() {
     </MainLayout>
   );
 }
-
-import { ArticleJsonLd } from "@/components/seo/JsonLd";
