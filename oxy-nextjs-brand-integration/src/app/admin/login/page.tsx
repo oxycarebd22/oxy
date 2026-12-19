@@ -6,7 +6,14 @@ import Link from "next/link";
 import { login } from "@/lib/services";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { AlertTriangle, Eye, EyeOff, Loader2, Shield, AlertCircle } from "lucide-react";
+import {
+  AlertTriangle,
+  Eye,
+  EyeOff,
+  Loader2,
+  Shield,
+  AlertCircle,
+} from "lucide-react";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -36,16 +43,29 @@ export default function AdminLoginPage() {
     setLoading(true);
     try {
       const response = await login(formData.username, formData.password);
-      localStorage.setItem("access_token", response.access_token);
-      localStorage.setItem("refresh_token", response.refresh_token);
-      localStorage.setItem("user", JSON.stringify({
-        username: response.username,
-        role: response.role,
-      }));
+      // Set tokens as cookies so the middleware can validate admin access.
+      // httpOnly cannot be set from client-side JS; middleware reads these cookies.
+      const maxAgeAccess = 60 * 30;
+      const maxAgeRefresh = 60 * 60 * 24 * 7;
+      const isSecure =
+        typeof window !== "undefined" && window.location.protocol === "https:";
+      document.cookie = `access_token=${response.access_token}; Max-Age=${maxAgeAccess}; Path=/admin; SameSite=${isSecure ? "Strict" : "Lax"}${isSecure ? "; Secure" : ""}`;
+      document.cookie = `refresh_token=${response.refresh_token}; Max-Age=${maxAgeRefresh}; Path=/admin; SameSite=${isSecure ? "Strict" : "Lax"}${isSecure ? "; Secure" : ""}`;
+      localStorage.setItem(
+        "user",
+        JSON.stringify({
+          username: response.username,
+          role: response.role,
+        }),
+      );
       router.push(callbackUrl);
       router.refresh();
     } catch (err) {
-      setGeneralError(err instanceof Error ? err.message : "Login failed. Please check your credentials.");
+      setGeneralError(
+        err instanceof Error
+          ? err.message
+          : "Login failed. Please check your credentials.",
+      );
     } finally {
       setLoading(false);
     }
@@ -56,19 +76,42 @@ export default function AdminLoginPage() {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center gap-2 mb-6">
-            <svg className="h-10 w-10" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-              <rect width="32" height="32" rx="8" className="bg-gradient-to-br from-oxy-cyan-400 via-oxy-blue-500 to-oxy-violet-500" />
-              <path d="M16 8L22 16L16 24" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+            <svg
+              className="h-10 w-10"
+              viewBox="0 0 32 32"
+              fill="none"
+              aria-hidden="true"
+            >
+              <rect
+                width="32"
+                height="32"
+                rx="8"
+                className="bg-gradient-to-br from-oxy-cyan-400 via-oxy-blue-500 to-oxy-violet-500"
+              />
+              <path
+                d="M16 8L22 16L16 24"
+                stroke="white"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
             </svg>
-            <span className="text-2xl font-bold bg-gradient-to-r from-oxy-cyan-400 to-oxy-violet-500 bg-clip-text text-transparent">oxy Admin</span>
+            <span className="text-2xl font-bold bg-gradient-to-r from-oxy-cyan-400 to-oxy-violet-500 bg-clip-text text-transparent">
+              oxy Admin
+            </span>
           </Link>
           <h1 className="text-3xl font-bold mb-2">Sign In</h1>
-          <p className="text-oxy-muted">Enter your credentials to access the admin panel</p>
+          <p className="text-oxy-muted">
+            Enter your credentials to access the admin panel
+          </p>
         </div>
 
         <div className="card">
           {generalError && (
-            <div className="mb-6 p-4 rounded-lg bg-red-600/20 border border-red-600/30 flex items-start gap-3" role="alert">
+            <div
+              className="mb-6 p-4 rounded-lg bg-red-600/20 border border-red-600/30 flex items-start gap-3"
+              role="alert"
+            >
               <AlertTriangle className="h-5 w-5 text-red-400 flex-shrink-0 mt-0.5" />
               <div>
                 <p className="text-red-300 font-medium">Login Failed</p>
@@ -83,7 +126,9 @@ export default function AdminLoginPage() {
               type="text"
               name="username"
               value={formData.username}
-              onChange={(e) => setFormData({ ...formData, username: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, username: e.target.value })
+              }
               error={errors.username}
               placeholder="Enter your username"
               autoComplete="username"
@@ -97,7 +142,9 @@ export default function AdminLoginPage() {
                 type={showPassword ? "text" : "password"}
                 name="password"
                 value={formData.password}
-                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, password: e.target.value })
+                }
                 error={errors.password}
                 placeholder="Enter your password"
                 autoComplete="current-password"
@@ -110,7 +157,11 @@ export default function AdminLoginPage() {
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
-                {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                {showPassword ? (
+                  <EyeOff className="h-5 w-5" />
+                ) : (
+                  <Eye className="h-5 w-5" />
+                )}
               </button>
             </div>
 
@@ -129,8 +180,12 @@ export default function AdminLoginPage() {
           <div className="mt-6 pt-6 border-t border-oxy-border space-y-3 text-sm text-oxy-muted">
             <p>Demo credentials (development only):</p>
             <div className="bg-oxy-navy-800 rounded-lg p-3 text-xs font-mono">
-              <p><strong>Username:</strong> admin</p>
-              <p><strong>Password:</strong> ChangeMeLocalDev123!</p>
+              <p>
+                <strong>Username:</strong> admin
+              </p>
+              <p>
+                <strong>Password:</strong> ChangeMeLocalDev123!
+              </p>
             </div>
             <p className="text-xs">
               <AlertCircle className="h-3 w-3 inline mr-1" />
@@ -140,7 +195,9 @@ export default function AdminLoginPage() {
         </div>
 
         <p className="mt-6 text-center text-sm text-oxy-muted">
-          <Link href="/" className="hover:text-oxy-cyan-400">← Back to site</Link>
+          <Link href="/" className="hover:text-oxy-cyan-400">
+            ← Back to site
+          </Link>
         </p>
       </div>
     </div>

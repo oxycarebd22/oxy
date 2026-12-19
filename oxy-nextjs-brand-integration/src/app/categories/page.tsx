@@ -9,14 +9,12 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Categories",
-  description: "Browse articles by category on Technology, AI, Cybersecurity, and Programming.",
+  description:
+    "Browse articles by category on Technology, AI, Cybersecurity, and Programming.",
 };
 
 export default async function CategoriesPage() {
-  const [site, categories] = await Promise.all([
-    getSite(),
-    getCategories(),
-  ]);
+  const [site, categories] = await Promise.all([getSite(), getCategories()]);
 
   const topLevelCategories = categories.filter((c) => !c.parent_id);
   const subCategories = categories.filter((c) => c.parent_id);
@@ -25,8 +23,14 @@ export default async function CategoriesPage() {
     <MainLayout>
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000" },
-          { name: "Categories", url: `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"}/categories` },
+          {
+            name: "Home",
+            url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+          },
+          {
+            name: "Categories",
+            url: `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"}/categories`,
+          },
         ]}
       />
 
@@ -34,7 +38,8 @@ export default async function CategoriesPage() {
         <div className="oxy-container">
           <h1 className="text-3xl sm:text-4xl font-bold mb-4">Categories</h1>
           <p className="text-oxy-muted max-w-2xl">
-            Explore articles organized by topic. From AI engineering to cybersecurity fundamentals.
+            Explore articles organized by topic. From AI engineering to
+            cybersecurity fundamentals.
           </p>
         </div>
       </section>
@@ -43,7 +48,9 @@ export default async function CategoriesPage() {
         <div className="oxy-container">
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {topLevelCategories.map((category) => {
-              const children = subCategories.filter((c) => c.parent_id === category.id);
+              const children = subCategories.filter(
+                (c) => c.parent_id === category.id,
+              );
               return (
                 <Link
                   key={category.id}
@@ -53,7 +60,13 @@ export default async function CategoriesPage() {
                   <div className="flex items-start gap-4">
                     <div className="flex-shrink-0 h-12 w-12 rounded-xl bg-oxy-blue-600/20 flex items-center justify-center">
                       {category.icon ? (
-                        <span className="text-2xl" role="img" aria-hidden="true">{category.icon}</span>
+                        <span
+                          className="text-2xl"
+                          role="img"
+                          aria-hidden="true"
+                        >
+                          {category.icon}
+                        </span>
                       ) : (
                         <BookOpen className="h-6 w-6 text-oxy-blue-400" />
                       )}
@@ -63,11 +76,14 @@ export default async function CategoriesPage() {
                         {category.name}
                       </h3>
                       {category.description && (
-                        <p className="mt-1 text-sm text-oxy-muted line-clamp-2">{category.description}</p>
+                        <p className="mt-1 text-sm text-oxy-muted line-clamp-2">
+                          {category.description}
+                        </p>
                       )}
                       {children.length > 0 && (
                         <p className="mt-2 text-xs text-oxy-muted">
-                          {children.length} subcategory{children.length !== 1 ? "ies" : "y"}
+                          {children.length} subcategory
+                          {children.length !== 1 ? "ies" : "y"}
                         </p>
                       )}
                     </div>

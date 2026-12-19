@@ -25,7 +25,11 @@ const footerLinks = {
 const socialLinks = [
   { name: "Twitter", href: "https://twitter.com/oxy", icon: Twitter },
   { name: "GitHub", href: "https://github.com/oxy", icon: Github },
-  { name: "LinkedIn", href: "https://linkedin.com/company/oxy", icon: Linkedin },
+  {
+    name: "LinkedIn",
+    href: "https://linkedin.com/company/oxy",
+    icon: Linkedin,
+  },
   { name: "Email", href: "mailto:hello@oxy.example", icon: Mail },
 ];
 
@@ -33,11 +37,18 @@ export function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-oxy-border bg-oxy-navy-950/50" role="contentinfo">
+    <footer
+      className="border-t border-oxy-border bg-oxy-navy-950/50"
+      role="contentinfo"
+    >
       <div className="oxy-container py-12 lg:py-16">
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8">
           <div className="col-span-2 md:col-span-1 lg:col-span-2">
-            <Link href="/" className="flex items-center gap-2 mb-4" aria-label="oxy Home">
+            <Link
+              href="/"
+              className="flex items-center gap-2 mb-4"
+              aria-label="oxy Home"
+            >
               <svg
                 className="h-8 w-8"
                 viewBox="0 0 32 32"
@@ -45,7 +56,12 @@ export function Footer() {
                 xmlns="http://www.w3.org/2000/svg"
                 aria-hidden="true"
               >
-                <rect width="32" height="32" rx="8" className="bg-gradient-to-br from-oxy-cyan-400 via-oxy-blue-500 to-oxy-violet-500" />
+                <rect
+                  width="32"
+                  height="32"
+                  rx="8"
+                  className="bg-gradient-to-br from-oxy-cyan-400 via-oxy-blue-500 to-oxy-violet-500"
+                />
                 <path
                   d="M16 8L22 16L16 24"
                   stroke="white"
@@ -59,7 +75,8 @@ export function Footer() {
               </span>
             </Link>
             <p className="text-oxy-muted text-sm leading-relaxed mb-6 max-w-xs">
-              Explore Technology, AI, Cybersecurity, and Programming. Learn, build, and grow with oxy.
+              Explore Technology, AI, Cybersecurity, and Programming. Learn,
+              build, and grow with oxy.
             </p>
             <div className="flex gap-4">
               {socialLinks.map((social) => (

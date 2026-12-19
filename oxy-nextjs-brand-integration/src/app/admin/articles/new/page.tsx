@@ -14,5 +14,11 @@ export default async function NewArticlePage() {
     getAdminAuthors(),
   ]);
 
-  return <ArticleEditor categories={categories} authors={authors} routeParams={Promise.resolve({})} />;
+  return (
+    <ArticleEditor
+      categories={categories}
+      authors={authors}
+      routeParams={Promise.resolve({})}
+    />
+  );
 }

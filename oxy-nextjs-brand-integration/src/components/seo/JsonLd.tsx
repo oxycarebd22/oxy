@@ -1,5 +1,9 @@
 import type { ArticleDetail, Site } from "@/lib/types";
-import { generateArticleJsonLd, generateBreadcrumbJsonLd, generateWebSiteJsonLd } from "@/lib/seo";
+import {
+  generateArticleJsonLd,
+  generateBreadcrumbJsonLd,
+  generateWebSiteJsonLd,
+} from "@/lib/seo";
 
 interface ArticleJsonLdProps {
   article: ArticleDetail;

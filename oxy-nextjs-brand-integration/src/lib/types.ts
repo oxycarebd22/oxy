@@ -55,7 +55,10 @@ export interface Category {
   meta_description: string | null;
 }
 
-export interface CreateCategory extends Omit<Category, "id" | "icon" | "color"> {
+export interface CreateCategory extends Omit<
+  Category,
+  "id" | "icon" | "color"
+> {
   icon?: string | null;
   color?: string | null;
 }
@@ -118,7 +121,14 @@ export interface ArticleAdmin {
   excerpt: string | null;
   content: string;
   content_format: string;
-  status: "draft" | "in_review" | "approved" | "published" | "scheduled" | "archived" | "rejected";
+  status:
+    | "draft"
+    | "in_review"
+    | "approved"
+    | "published"
+    | "scheduled"
+    | "archived"
+    | "rejected";
   featured_image_url: string | null;
   featured_image_alt: string | null;
   meta_title: string | null;

@@ -8,17 +8,35 @@ import { Badge } from "@/components/ui/Badge";
 import { Select } from "@/components/ui/Select";
 import { getMedia, deleteMedia } from "@/lib/services";
 import type { MediaItem, PaginatedResponse } from "@/lib/types";
-import { Plus, Image, Video, FileText, Music, Trash2, ChevronLeft, ChevronRight, Download, Search, Filter, MoreVertical } from "lucide-react";
+import {
+  Plus,
+  Image,
+  Video,
+  FileText,
+  Music,
+  Trash2,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Search,
+  Filter,
+  MoreVertical,
+} from "lucide-react";
 import { useState, useEffect } from "react";
 import { formatDate, formatRelativeTime } from "@/lib/utils";
 
 function getMediaIcon(type: string) {
   switch (type) {
-    case "image": return <Image className="h-5 w-5 text-oxy-blue-400" />;
-    case "video": return <Video className="h-5 w-5 text-oxy-violet-400" />;
-    case "document": return <FileText className="h-5 w-5 text-yellow-400" />;
-    case "audio": return <Music className="h-5 w-5 text-green-400" />;
-    default: return <FileText className="h-5 w-5 text-oxy-muted" />;
+    case "image":
+      return <Image className="h-5 w-5 text-oxy-blue-400" />;
+    case "video":
+      return <Video className="h-5 w-5 text-oxy-violet-400" />;
+    case "document":
+      return <FileText className="h-5 w-5 text-yellow-400" />;
+    case "audio":
+      return <Music className="h-5 w-5 text-green-400" />;
+    default:
+      return <FileText className="h-5 w-5 text-oxy-muted" />;
   }
 }
 
@@ -82,7 +100,10 @@ export default function AdminMediaPage() {
     return (
       <AdminLayout>
         <div className="space-y-6">
-          <div className="p-4 rounded-lg bg-red-600/20 border border-red-600/30 text-red-300" role="alert">
+          <div
+            className="p-4 rounded-lg bg-red-600/20 border border-red-600/30 text-red-300"
+            role="alert"
+          >
             {error}
           </div>
         </div>
@@ -91,7 +112,11 @@ export default function AdminMediaPage() {
   }
 
   if (!media) {
-    return <AdminLayout><div>No data</div></AdminLayout>;
+    return (
+      <AdminLayout>
+        <div>No data</div>
+      </AdminLayout>
+    );
   }
 
   const handleUpload = async (e: React.FormEvent) => {
@@ -112,17 +137,22 @@ export default function AdminMediaPage() {
       if (caption) formData.append("caption", caption);
       if (articleId) formData.append("article_id", articleId);
 
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/media/upload`, {
-        method: "POST",
-        headers: {
-          "X-Site-Key": process.env.NEXT_PUBLIC_SITE_KEY ?? "ai-tech",
-          Authorization: `Bearer ${localStorage.getItem("access_token")}`,
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/admin/media/upload`,
+        {
+          method: "POST",
+          headers: {
+            "X-Site-Key": process.env.NEXT_PUBLIC_SITE_KEY ?? "ai-tech",
+            Authorization: `Bearer ${localStorage.getItem("access_token")}`,
+          },
+          body: formData,
         },
-        body: formData,
-      });
+      );
 
       if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ detail: "Upload failed" }));
+        const errorData = await response
+          .json()
+          .catch(() => ({ detail: "Upload failed" }));
         throw new Error(errorData.detail ?? `HTTP ${response.status}`);
       }
 
@@ -169,7 +199,10 @@ export default function AdminMediaPage() {
         </div>
 
         {uploadError && (
-          <div className="p-4 rounded-lg bg-red-600/20 border border-red-600/30 text-red-300" role="alert">
+          <div
+            className="p-4 rounded-lg bg-red-600/20 border border-red-600/30 text-red-300"
+            role="alert"
+          >
             {uploadError}
           </div>
         )}
@@ -178,7 +211,14 @@ export default function AdminMediaPage() {
           <Card>
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-xl font-semibold">Upload Media</h2>
-              <Button variant="ghost" size="sm" onClick={() => { setShowUpload(false); setSelectedFile(null); }}>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setShowUpload(false);
+                  setSelectedFile(null);
+                }}
+              >
                 Cancel
               </Button>
             </div>
@@ -195,7 +235,8 @@ export default function AdminMediaPage() {
                 />
                 {selectedFile && (
                   <p className="mt-2 text-sm text-oxy-muted">
-                    {selectedFile.name} ({(selectedFile.size / 1024 / 1024).toFixed(2)} MB)
+                    {selectedFile.name} (
+                    {(selectedFile.size / 1024 / 1024).toFixed(2)} MB)
                   </p>
                 )}
               </div>
@@ -232,10 +273,22 @@ export default function AdminMediaPage() {
               )}
 
               <div className="flex justify-end gap-3 pt-4 border-t border-oxy-border">
-                <Button variant="secondary" type="button" onClick={() => { setShowUpload(false); setSelectedFile(null); }} disabled={uploading}>
+                <Button
+                  variant="secondary"
+                  type="button"
+                  onClick={() => {
+                    setShowUpload(false);
+                    setSelectedFile(null);
+                  }}
+                  disabled={uploading}
+                >
                   Cancel
                 </Button>
-                <Button type="submit" loading={uploading} disabled={uploading || !selectedFile}>
+                <Button
+                  type="submit"
+                  loading={uploading}
+                  disabled={uploading || !selectedFile}
+                >
                   {uploading ? "Uploading..." : "Upload"}
                 </Button>
               </div>
@@ -247,7 +300,11 @@ export default function AdminMediaPage() {
           <div className="flex flex-col sm:flex-row gap-4 mb-6">
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-oxy-muted" />
-              <input type="search" placeholder="Search media..." className="input pl-10" />
+              <input
+                type="search"
+                placeholder="Search media..."
+                className="input pl-10"
+              />
             </div>
             <Select
               options={[
@@ -265,7 +322,9 @@ export default function AdminMediaPage() {
             <div className="text-center py-16">
               <Image className="h-16 w-16 mx-auto text-oxy-muted mb-4" />
               <h3 className="font-semibold mb-2">No media files</h3>
-              <p className="text-oxy-muted mb-4">Upload your first image, video, or document</p>
+              <p className="text-oxy-muted mb-4">
+                Upload your first image, video, or document
+              </p>
               <Button onClick={() => setShowUpload(true)}>
                 <Plus className="h-4 w-4 mr-2" />
                 Upload Files
@@ -276,9 +335,14 @@ export default function AdminMediaPage() {
           {media.items.length > 0 && (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
               {media.items.map((item) => (
-                <div key={item.id} className="group relative card overflow-hidden">
+                <div
+                  key={item.id}
+                  className="group relative card overflow-hidden"
+                >
                   <div className="aspect-video relative overflow-hidden">
-                    {item.media_type === "image" && item.width && item.height ? (
+                    {item.media_type === "image" &&
+                    item.width &&
+                    item.height ? (
                       <img
                         src={`/api/media/${item.storage_key}`}
                         alt={item.alt_text || item.original_filename}
@@ -291,18 +355,32 @@ export default function AdminMediaPage() {
                       </div>
                     )}
                     <div className="absolute top-2 right-2">
-                      <Badge variant="outline" size="sm">{item.media_type}</Badge>
+                      <Badge variant="outline" size="sm">
+                        {item.media_type}
+                      </Badge>
                     </div>
                   </div>
                   <div className="p-4 space-y-2">
-                    <h4 className="font-medium text-oxy-text truncate">{item.original_filename}</h4>
+                    <h4 className="font-medium text-oxy-text truncate">
+                      {item.original_filename}
+                    </h4>
                     <div className="flex items-center justify-between text-xs text-oxy-muted">
                       <span>{(item.file_size / 1024).toFixed(1)} KB</span>
-                      {item.width && item.height && <span>{item.width}×{item.height}</span>}
+                      {item.width && item.height && (
+                        <span>
+                          {item.width}×{item.height}
+                        </span>
+                      )}
                     </div>
-                    {item.alt_text && <p className="text-xs text-oxy-muted line-clamp-1">{item.alt_text}</p>}
+                    {item.alt_text && (
+                      <p className="text-xs text-oxy-muted line-clamp-1">
+                        {item.alt_text}
+                      </p>
+                    )}
                     <div className="flex items-center justify-between pt-2 border-t border-oxy-border">
-                      <span className="text-xs text-oxy-muted">{formatRelativeTime(item.created_at)}</span>
+                      <span className="text-xs text-oxy-muted">
+                        {formatRelativeTime(item.created_at)}
+                      </span>
                       <div className="flex gap-1">
                         <a
                           href={`/api/media/${item.storage_key}`}

@@ -1,6 +1,6 @@
-from typing import List, Optional
 import secrets
 import warnings
+from typing import List
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict

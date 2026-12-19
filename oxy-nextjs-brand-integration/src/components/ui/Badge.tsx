@@ -1,14 +1,22 @@
 import { cn } from "@/lib/utils";
 
 interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
-  variant?: "primary" | "success" | "warning" | "danger" | "default" | "outline";
+  variant?:
+    "primary" | "success" | "warning" | "danger" | "default" | "outline";
   size?: "sm" | "md";
 }
 
-export const Badge = ({ className, variant = "default", size = "md", children, ...props }: BadgeProps) => {
+export const Badge = ({
+  className,
+  variant = "default",
+  size = "md",
+  children,
+  ...props
+}: BadgeProps) => {
   const variants = {
     default: "bg-oxy-navy-800 text-oxy-text border border-oxy-border",
-    primary: "bg-oxy-blue-600/20 text-oxy-blue-400 border border-oxy-blue-600/30",
+    primary:
+      "bg-oxy-blue-600/20 text-oxy-blue-400 border border-oxy-blue-600/30",
     success: "bg-green-600/20 text-green-400 border border-green-600/30",
     warning: "bg-yellow-600/20 text-yellow-400 border border-yellow-600/30",
     danger: "bg-red-600/20 text-red-400 border border-red-600/30",
@@ -26,7 +34,7 @@ export const Badge = ({ className, variant = "default", size = "md", children, .
         "inline-flex items-center rounded-full font-medium",
         variants[variant],
         sizes[size],
-        className
+        className,
       )}
       {...props}
     >
@@ -36,7 +44,14 @@ export const Badge = ({ className, variant = "default", size = "md", children, .
 };
 
 interface StatusBadgeProps {
-  status: "draft" | "in_review" | "approved" | "published" | "scheduled" | "archived" | "rejected";
+  status:
+    | "draft"
+    | "in_review"
+    | "approved"
+    | "published"
+    | "scheduled"
+    | "archived"
+    | "rejected";
   size?: "sm" | "md";
 }
 
@@ -52,5 +67,9 @@ export const StatusBadge = ({ status, size = "md" }: StatusBadgeProps) => {
   };
 
   const config = statusConfig[status];
-  return <Badge variant={config.variant} size={size}>{config.label}</Badge>;
+  return (
+    <Badge variant={config.variant} size={size}>
+      {config.label}
+    </Badge>
+  );
 };

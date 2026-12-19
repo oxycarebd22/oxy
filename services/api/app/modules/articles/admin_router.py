@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from typing import Optional
 
-from fastapi import APIRouter, Body, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
 
@@ -17,6 +17,7 @@ from app.modules.articles.schemas import (
     ArticleStatusTransition,
     ArticleUpdate,
 )
+from app.modules.audit.service import write_audit_log
 from app.modules.authors.models import Author
 from app.modules.categories.models import Category
 from app.modules.sites.models import Site
@@ -194,6 +195,17 @@ def create_article(
 
     db.commit()
     db.refresh(article)
+
+    write_audit_log(
+        db,
+        action="create_article",
+        resource_type="article",
+        resource_id=article.id,
+        site_id=current_site.id,
+        user_id=current_user.id,
+        changes=f"Created article '{article.title}'",
+    )
+
     return ArticleAdminResponse.model_validate(article)
 
 
@@ -429,6 +441,17 @@ def publish_article(
 
     db.commit()
     db.refresh(article)
+
+    write_audit_log(
+        db,
+        action="publish_article",
+        resource_type="article",
+        resource_id=article.id,
+        site_id=current_site.id,
+        user_id=current_user.id,
+        changes=f"Published article '{article.title}'",
+    )
+
     return ArticleAdminResponse.model_validate(article)
 
 

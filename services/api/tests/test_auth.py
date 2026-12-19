@@ -1,18 +1,20 @@
 """Authentication and Authorization Tests for OXY API"""
 
-import pytest
 from datetime import datetime, timedelta, timezone
+
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from app.db.models import (
-    Article, ArticleStatus, Author, Category, Site, SiteStatus, Tag, User, UserRole
-)
 from app.core.security import (
-    create_access_token, create_refresh_token, decode_access_token,
-    validate_password_strength, blacklist_token, is_token_blacklisted,
-    rotate_refresh_token
+    blacklist_token,
+    create_access_token,
+    create_refresh_token,
+    decode_access_token,
+    is_token_blacklisted,
+    rotate_refresh_token,
+    validate_password_strength,
 )
+from app.db.models import Article, ArticleStatus, Author, Category, Site, SiteStatus, User, UserRole
 
 
 class TestPasswordPolicy:
@@ -70,7 +72,7 @@ class TestJWTTokenHandling:
         """Refresh token should be created and decoded correctly"""
         data = {"sub": "123", "role": "admin", "site_id": 1}
         token = create_refresh_token(data)
-        
+
         from app.core.security import decode_refresh_token
         payload = decode_refresh_token(token)
 
@@ -113,7 +115,7 @@ class TestJWTTokenHandling:
         """Blacklist should respect TTL"""
         token = create_access_token({"sub": "1"})
         blacklist_token(token, ttl_days=0)  # Expired immediately
-        
+
         # The cleanup happens on next check
         # For testing, we verify it's blacklisted now
         assert is_token_blacklisted(token) is True
@@ -121,18 +123,18 @@ class TestJWTTokenHandling:
     def test_rotate_refresh_token(self):
         """Refresh token rotation should blacklist old and create new"""
         original_refresh = create_refresh_token({"sub": "1", "role": "admin", "site_id": 1})
-        
+
         # Mock db and site_id for rotation
         from unittest.mock import MagicMock
         db = MagicMock()
         site_id = 1
-        
+
         new_access, new_refresh = rotate_refresh_token(original_refresh, db, site_id)
-        
+
         assert new_access != original_refresh
         assert new_refresh != original_refresh
         assert is_token_blacklisted(original_refresh) is True
-        
+
         # New tokens should be valid
         assert decode_access_token(new_access) is not None
         from app.core.security import decode_refresh_token
@@ -550,7 +552,7 @@ class TestRateLimiting:
                 json={"username": "ratelimit", "password": "WrongPassword123!"},
                 headers={"X-Site-Key": "test-site"}
             )
-        
+
         # 6th request should be rate limited
         assert response.status_code == 429
 
@@ -575,7 +577,7 @@ class TestRateLimiting:
                 json={"username": f"user{i}", "email": f"user{i}@test.com", "password": "SecureP@ss123", "role": "author"},
                 headers={"Authorization": f"Bearer {admin_token}", "X-Site-Key": "test-site"}
             )
-        
+
         # 4th request should be rate limited
         assert response.status_code == 429
 
@@ -587,7 +589,7 @@ class TestSecurityHeaders:
         """Response should include security headers"""
         response = client.get("/health")
         assert response.status_code == 200
-        
+
         headers = response.headers
         assert "strict-transport-security" in headers
         assert "content-security-policy" in headers
@@ -662,7 +664,7 @@ class TestFileUploadSecurity:
 
 class TestCSRFProtection:
     """Test CSRF protection (frontend)"""
-    
+
     # Note: CSRF is tested in frontend E2E tests
     # This is a placeholder for backend CSRF validation if implemented
     def test_csrf_placeholder(self):

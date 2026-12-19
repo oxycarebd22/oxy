@@ -1,15 +1,12 @@
-from datetime import datetime, timedelta, timezone
-from typing import Optional
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
-from sqlalchemy import select, func
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.rate_limiter import login_rate_limit, register_rate_limit
 from app.core.security import (
     blacklist_token,
-    create_access_token,
-    create_refresh_token,
     create_token_pair,
     decode_refresh_token,
     get_password_hash,
@@ -20,6 +17,7 @@ from app.core.security import (
 from app.db.session import get_db
 from app.dependencies.auth import get_current_active_user, require_admin
 from app.dependencies.site import get_current_site
+from app.modules.audit.service import write_audit_log
 from app.modules.auth.models import User, UserRole
 from app.modules.auth.schemas import (
     LoginRequest,
@@ -65,6 +63,15 @@ def login(
     db.commit()
 
     access_token, refresh_token = create_token_pair(user.id, user.role.value, current_site.id)
+
+    write_audit_log(
+        db,
+        action="login",
+        resource_type="user",
+        resource_id=user.id,
+        site_id=current_site.id,
+        user_id=user.id,
+    )
 
     return TokenResponse(
         access_token=access_token,
@@ -127,6 +134,21 @@ def logout(
         blacklist_token(request.access_token)
     if request.refresh_token:
         blacklist_token(request.refresh_token)
+
+    # Get current user for audit
+    current_user = db.scalar(
+        select(User).where(User.site_id == current_site.id)
+    )
+    if current_user:
+        write_audit_log(
+            db,
+            action="logout",
+            resource_type="user",
+            resource_id=current_user.id,
+            site_id=current_site.id,
+            user_id=current_user.id,
+        )
+
     return {"message": "Logged out successfully"}
 
 

@@ -358,7 +358,7 @@ function Wait-ForHealthEndpoint {
         }
         
         Start-Sleep -Seconds $RetryIntervalSeconds
-        $elapsed = [math]::Floor((Get-Date) - $startTime).TotalSeconds
+        $elapsed = [math]::Floor(((Get-Date) - $startTime).TotalSeconds)
     }
     
     Write-LauncherLog "$Name health check timed out after $TimeoutSeconds seconds" 'ERROR'
@@ -384,7 +384,7 @@ function Wait-ForPort {
             return $true
         }
         Start-Sleep -Seconds $RetryIntervalSeconds
-        $elapsed = [math]::Floor((Get-Date) - $startTime).TotalSeconds
+        $elapsed = [math]::Floor(((Get-Date) - $startTime).TotalSeconds)
     }
     
     Write-LauncherLog "$Name port $Port did not become ready after $TimeoutSeconds seconds" 'ERROR'

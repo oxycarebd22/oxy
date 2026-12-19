@@ -52,13 +52,17 @@ export function Header() {
         "fixed top-0 left-0 right-0 z-50 backdrop-blur-lg transition-all duration-200",
         scrolled
           ? "bg-oxy-navy-950/95 border-b border-oxy-border"
-          : "bg-transparent"
+          : "bg-transparent",
       )}
       role="banner"
     >
       <nav className="oxy-container" aria-label="Main navigation">
         <div className="flex h-16 items-center justify-between">
-          <Link href="/" className="flex items-center gap-2" aria-label="oxy Home">
+          <Link
+            href="/"
+            className="flex items-center gap-2"
+            aria-label="oxy Home"
+          >
             <svg
               className="h-8 w-8"
               viewBox="0 0 32 32"
@@ -66,7 +70,12 @@ export function Header() {
               xmlns="http://www.w3.org/2000/svg"
               aria-hidden="true"
             >
-              <rect width="32" height="32" rx="8" className="bg-gradient-to-br from-oxy-cyan-400 via-oxy-blue-500 to-oxy-violet-500" />
+              <rect
+                width="32"
+                height="32"
+                rx="8"
+                className="bg-gradient-to-br from-oxy-cyan-400 via-oxy-blue-500 to-oxy-violet-500"
+              />
               <path
                 d="M16 8L22 16L16 24"
                 stroke="white"
@@ -89,7 +98,7 @@ export function Header() {
                   "text-sm font-medium transition-colors relative",
                   pathname === item.href
                     ? "text-oxy-cyan-400"
-                    : "text-oxy-muted hover:text-oxy-text"
+                    : "text-oxy-muted hover:text-oxy-text",
                 )}
                 aria-current={pathname === item.href ? "page" : undefined}
               >
@@ -105,9 +114,15 @@ export function Header() {
             <button
               onClick={() => setDarkMode(!darkMode)}
               className="p-2 rounded-lg bg-oxy-navy-800 text-oxy-muted hover:text-oxy-text hover:bg-oxy-navy-700 transition-colors"
-              aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+              aria-label={
+                darkMode ? "Switch to light mode" : "Switch to dark mode"
+              }
             >
-              {darkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+              {darkMode ? (
+                <Sun className="h-5 w-5" />
+              ) : (
+                <Moon className="h-5 w-5" />
+              )}
             </button>
 
             <button
@@ -117,7 +132,11 @@ export function Header() {
               aria-controls="mobile-menu"
               aria-label="Toggle menu"
             >
-              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              {mobileMenuOpen ? (
+                <X className="h-5 w-5" />
+              ) : (
+                <Menu className="h-5 w-5" />
+              )}
             </button>
           </div>
         </div>
@@ -126,7 +145,7 @@ export function Header() {
           id="mobile-menu"
           className={cn(
             "md:hidden overflow-hidden transition-all duration-200 ease-in-out",
-            mobileMenuOpen ? "max-h-64 opacity-100 pb-4" : "max-h-0 opacity-0"
+            mobileMenuOpen ? "max-h-64 opacity-100 pb-4" : "max-h-0 opacity-0",
           )}
         >
           <div className="flex flex-col gap-2 pt-4">
@@ -138,7 +157,7 @@ export function Header() {
                   "px-3 py-2 rounded-lg text-sm font-medium transition-colors",
                   pathname === item.href
                     ? "bg-oxy-blue-600/20 text-oxy-cyan-400"
-                    : "text-oxy-muted hover:bg-oxy-navy-800 hover:text-oxy-text"
+                    : "text-oxy-muted hover:bg-oxy-navy-800 hover:text-oxy-text",
                 )}
                 onClick={() => setMobileMenuOpen(false)}
               >

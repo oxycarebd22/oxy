@@ -25,26 +25,40 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           id={textareaId}
           className={cn(
             "input min-h-[120px] resize-y",
-            error && "border-red-500 focus:border-red-500 focus:ring-red-500/20",
-            className
+            error &&
+              "border-red-500 focus:border-red-500 focus:ring-red-500/20",
+            className,
           )}
           aria-invalid={error ? "true" : "false"}
-          aria-describedby={error ? `${textareaId}-error` : helperText ? `${textareaId}-helper` : undefined}
+          aria-describedby={
+            error
+              ? `${textareaId}-error`
+              : helperText
+                ? `${textareaId}-helper`
+                : undefined
+          }
           {...props}
         />
         {error && (
-          <p id={`${textareaId}-error`} className="mt-1.5 text-sm text-red-400" role="alert">
+          <p
+            id={`${textareaId}-error`}
+            className="mt-1.5 text-sm text-red-400"
+            role="alert"
+          >
             {error}
           </p>
         )}
         {helperText && !error && (
-          <p id={`${textareaId}-helper`} className="mt-1.5 text-sm text-oxy-muted">
+          <p
+            id={`${textareaId}-helper`}
+            className="mt-1.5 text-sm text-oxy-muted"
+          >
             {helperText}
           </p>
         )}
       </div>
     );
-  }
+  },
 );
 
 Textarea.displayName = "Textarea";

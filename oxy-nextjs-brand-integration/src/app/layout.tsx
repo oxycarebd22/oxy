@@ -9,9 +9,17 @@ export const metadata: Metadata = {
     default: "oxy — Learn • Build • Grow",
     template: "%s | oxy",
   },
-  description: "Explore Technology, AI, Cybersecurity, and Programming with oxy.",
+  description:
+    "Explore Technology, AI, Cybersecurity, and Programming with oxy.",
   applicationName: "oxy",
-  keywords: ["technology", "AI", "cybersecurity", "programming", "software engineering", "tutorials"],
+  keywords: [
+    "technology",
+    "AI",
+    "cybersecurity",
+    "programming",
+    "software engineering",
+    "tutorials",
+  ],
   authors: [{ name: "oxy Editorial Team" }],
   creator: "oxy",
   publisher: "oxy",
@@ -28,7 +36,9 @@ export const metadata: Metadata = {
       { url: "/brand/oxy-favicon-32.png", sizes: "32x32", type: "image/png" },
       { url: "/brand/oxy-pwa-192.png", sizes: "192x192", type: "image/png" },
     ],
-    apple: [{ url: "/brand/oxy-app-512.png", sizes: "512x512", type: "image/png" }],
+    apple: [
+      { url: "/brand/oxy-app-512.png", sizes: "512x512", type: "image/png" },
+    ],
     other: [{ rel: "icon", url: "/brand/oxy-logo.png", sizes: "180x180" }],
   },
   manifest: "/manifest.webmanifest",
@@ -38,7 +48,8 @@ export const metadata: Metadata = {
     url: siteUrl,
     siteName: "oxy",
     title: "oxy — Learn • Build • Grow",
-    description: "Explore Technology, AI, Cybersecurity, and Programming with oxy.",
+    description:
+      "Explore Technology, AI, Cybersecurity, and Programming with oxy.",
     images: [
       {
         url: "/brand/oxy-og-1200x630.png",
@@ -83,7 +94,11 @@ export default function RootLayout({
     <html lang="en" className="antialiased">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
       </head>
       <body className="min-h-screen bg-oxy-navy-950 text-oxy-text font-sans">
         {children}

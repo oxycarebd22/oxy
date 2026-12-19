@@ -13,7 +13,9 @@ interface ArticlePageProps {
   params: Promise<{ slug: string }>;
 }
 
-export async function generateMetadata({ params }: ArticlePageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: ArticlePageProps): Promise<Metadata> {
   const { slug } = await params;
   const article = await getArticle(slug);
   const site = await getSite();
@@ -24,10 +26,17 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
 
   return {
     title: article.title,
-    description: article.excerpt || article.meta_description || `Read ${article.title} on ${site.name}`,
+    description:
+      article.excerpt ||
+      article.meta_description ||
+      `Read ${article.title} on ${site.name}`,
     openGraph: {
       title: article.og_title || article.title,
-      description: article.og_description || article.excerpt || article.meta_description || "",
+      description:
+        article.og_description ||
+        article.excerpt ||
+        article.meta_description ||
+        "",
       type: "article",
       publishedTime: article.published_at || undefined,
       modifiedTime: article.updated_at,
@@ -35,7 +44,10 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
       images: article.og_image_url ? [article.og_image_url] : [],
     },
     twitter: {
-      card: (article.twitter_card as "summary" | "summary_large_image" | "player" | "app") || "summary_large_image",
+      card:
+        (article.twitter_card as
+          "summary" | "summary_large_image" | "player" | "app") ||
+        "summary_large_image",
       title: article.twitter_title || article.title,
       description: article.twitter_description || article.excerpt || "",
       images: article.twitter_image_url ? [article.twitter_image_url] : [],
@@ -63,9 +75,18 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   }
 
   const breadcrumbs = [
-    { name: "Home", url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000" },
-    { name: "Articles", url: `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"}/articles` },
-    { name: article.title, url: `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"}/articles/${article.slug}` },
+    {
+      name: "Home",
+      url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+    },
+    {
+      name: "Articles",
+      url: `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"}/articles`,
+    },
+    {
+      name: article.title,
+      url: `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"}/articles/${article.slug}`,
+    },
   ];
 
   if (article.category) {
@@ -88,11 +109,17 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                 <li key={crumb.name} className="flex items-center gap-2">
                   {index > 0 && <ChevronLeft className="h-4 w-4" />}
                   {index === breadcrumbs.length - 1 ? (
-                    <span className="text-oxy-text font-medium truncate max-w-[200px]" aria-current="page">
+                    <span
+                      className="text-oxy-text font-medium truncate max-w-[200px]"
+                      aria-current="page"
+                    >
                       {crumb.name}
                     </span>
                   ) : (
-                    <Link href={crumb.url} className="hover:text-oxy-cyan-400 transition-colors">
+                    <Link
+                      href={crumb.url}
+                      className="hover:text-oxy-cyan-400 transition-colors"
+                    >
                       {crumb.name}
                     </Link>
                   )}
@@ -116,7 +143,9 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             </h1>
 
             {article.excerpt && (
-              <p className="text-xl text-oxy-muted leading-relaxed mb-8 max-w-3xl">{article.excerpt}</p>
+              <p className="text-xl text-oxy-muted leading-relaxed mb-8 max-w-3xl">
+                {article.excerpt}
+              </p>
             )}
 
             <div className="flex flex-wrap items-center gap-6 text-sm text-oxy-muted">
@@ -135,15 +164,23 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                   </div>
                 )}
                 <div>
-                  <Link href={`/authors/${article.author.slug}`} className="font-medium text-oxy-text hover:text-oxy-cyan-400">
+                  <Link
+                    href={`/authors/${article.author.slug}`}
+                    className="font-medium text-oxy-text hover:text-oxy-cyan-400"
+                  >
                     {article.author.name}
                   </Link>
-                  <div className="text-xs">{formatDate(article.published_at)}</div>
+                  <div className="text-xs">
+                    {formatDate(article.published_at)}
+                  </div>
                 </div>
               </div>
 
               {article.published_at && (
-                <time dateTime={article.published_at} className="flex items-center gap-1.5">
+                <time
+                  dateTime={article.published_at}
+                  className="flex items-center gap-1.5"
+                >
                   <Calendar className="h-4 w-4" aria-hidden="true" />
                   {formatDate(article.published_at)}
                 </time>
@@ -156,14 +193,22 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             </div>
 
             {article.tags.length > 0 && (
-              <div className="mt-6 flex flex-wrap gap-2" role="list" aria-label="Tags">
+              <div
+                className="mt-6 flex flex-wrap gap-2"
+                role="list"
+                aria-label="Tags"
+              >
                 {article.tags.map((tag) => (
                   <span
                     key={tag.id}
                     className="px-3 py-1 rounded-full text-sm font-medium border"
                     style={{
-                      backgroundColor: tag.color ? `${tag.color}20` : "var(--oxy-navy-800)",
-                      borderColor: tag.color ? `${tag.color}40` : "var(--oxy-border)",
+                      backgroundColor: tag.color
+                        ? `${tag.color}20`
+                        : "var(--oxy-navy-800)",
+                      borderColor: tag.color
+                        ? `${tag.color}40`
+                        : "var(--oxy-border)",
                       color: tag.color || "var(--oxy-muted)",
                     }}
                     role="listitem"
@@ -195,14 +240,18 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           )}
 
           <div className="prose-custom max-w-none">
-            <ArticleContent content={article.content} contentFormat={article.content_format as "html" | "markdown"} />
+            <ArticleContent
+              content={article.content}
+              contentFormat={article.content_format as "html" | "markdown"}
+            />
           </div>
 
           {article.allow_comments && (
             <section className="mt-16 pt-8 border-t border-oxy-border">
               <h2 className="text-2xl font-bold mb-4">Comments</h2>
               <p className="text-oxy-muted">
-                Comments are powered by a third-party service. Please enable JavaScript to view them.
+                Comments are powered by a third-party service. Please enable
+                JavaScript to view them.
               </p>
             </section>
           )}
@@ -219,7 +268,12 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                   className="p-2 rounded-lg bg-oxy-navy-800 text-oxy-muted hover:text-oxy-cyan-400 hover:bg-oxy-navy-700 transition-colors"
                   aria-label="Share on Twitter"
                 >
-                  <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <svg
+                    className="h-5 w-5"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
                     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                   </svg>
                 </a>
@@ -230,7 +284,12 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                   className="p-2 rounded-lg bg-oxy-navy-800 text-oxy-muted hover:text-oxy-cyan-400 hover:bg-oxy-navy-700 transition-colors"
                   aria-label="Share on LinkedIn"
                 >
-                  <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <svg
+                    className="h-5 w-5"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
                     <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 24 22.222 0h.003z" />
                   </svg>
                 </a>

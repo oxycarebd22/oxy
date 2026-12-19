@@ -6,7 +6,7 @@ const PUBLIC_PATHS = ["/admin/login", "/api/auth"];
 const ADMIN_PATHS = ["/admin"];
 
 const CSRF_SECRET = new TextEncoder().encode(
-  process.env.CSRF_SECRET || "dev-csrf-secret-change-in-production-32chars"
+  process.env.CSRF_SECRET || "dev-csrf-secret-change-in-production-32chars",
 );
 
 async function generateCsrfToken(): Promise<string> {
@@ -32,10 +32,12 @@ export async function middleware(request: NextRequest) {
   const refreshToken = request.cookies.get("refresh_token")?.value || "";
   const csrfToken = request.cookies.get("csrf_token")?.value || "";
 
-  const isPublicPath = PUBLIC_PATHS.some(path => pathname.startsWith(path));
-  const isAdminPath = ADMIN_PATHS.some(path => pathname.startsWith(path));
+  const isPublicPath = PUBLIC_PATHS.some((path) => pathname.startsWith(path));
+  const isAdminPath = ADMIN_PATHS.some((path) => pathname.startsWith(path));
   const isApiRoute = pathname.startsWith("/api/");
-  const isMutation = ["POST", "PUT", "PATCH", "DELETE"].includes(request.method);
+  const isMutation = ["POST", "PUT", "PATCH", "DELETE"].includes(
+    request.method,
+  );
 
   // Generate CSRF token if missing
   const response = NextResponse.next();
@@ -57,10 +59,13 @@ export async function middleware(request: NextRequest) {
     if (!headerCsrf || !cookieCsrf || headerCsrf !== cookieCsrf) {
       // For API routes, return 403
       if (isApiRoute) {
-        return new NextResponse(JSON.stringify({ error: "Invalid CSRF token" }), {
-          status: 403,
-          headers: { "Content-Type": "application/json" },
-        });
+        return new NextResponse(
+          JSON.stringify({ error: "Invalid CSRF token" }),
+          {
+            status: 403,
+            headers: { "Content-Type": "application/json" },
+          },
+        );
       }
       // For pages, redirect to login
       const loginUrl = new URL("/admin/login", request.url);
@@ -86,7 +91,8 @@ export async function middleware(request: NextRequest) {
     response.cookies.set("access_token", token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: process.env.NEXT_PUBLIC_COOKIE_SAMESITE === "strict" ? "strict" : "lax",
+      sameSite:
+        process.env.NEXT_PUBLIC_COOKIE_SAMESITE === "strict" ? "strict" : "lax",
       maxAge: 60 * 30,
       path: "/admin",
     });
@@ -96,7 +102,8 @@ export async function middleware(request: NextRequest) {
     response.cookies.set("refresh_token", refreshToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: process.env.NEXT_PUBLIC_COOKIE_SAMESITE === "strict" ? "strict" : "lax",
+      sameSite:
+        process.env.NEXT_PUBLIC_COOKIE_SAMESITE === "strict" ? "strict" : "lax",
       maxAge: 60 * 60 * 24 * 7,
       path: "/admin",
     });
@@ -106,7 +113,10 @@ export async function middleware(request: NextRequest) {
   response.headers.set("X-Content-Type-Options", "nosniff");
   response.headers.set("X-Frame-Options", "DENY");
   response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
-  response.headers.set("Permissions-Policy", "geolocation=(), microphone=(), camera=()");
+  response.headers.set(
+    "Permissions-Policy",
+    "geolocation=(), microphone=(), camera=()",
+  );
 
   return response;
 }

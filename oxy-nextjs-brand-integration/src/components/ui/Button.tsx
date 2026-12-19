@@ -10,14 +10,30 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant = "primary", size = "md", loading, disabled, children, ...props }, ref) => {
-    const baseStyles = "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-oxy-navy-950 disabled:opacity-50 disabled:cursor-not-allowed";
+  (
+    {
+      className,
+      variant = "primary",
+      size = "md",
+      loading,
+      disabled,
+      children,
+      ...props
+    },
+    ref,
+  ) => {
+    const baseStyles =
+      "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-oxy-navy-950 disabled:opacity-50 disabled:cursor-not-allowed";
 
     const variants = {
-      primary: "bg-gradient-to-r from-oxy-blue-600 to-oxy-violet-600 text-white hover:from-oxy-blue-500 hover:to-oxy-violet-500 focus-visible:ring-oxy-blue-500 shadow-lg shadow-oxy-blue-600/25",
-      secondary: "bg-oxy-navy-800 text-oxy-text border border-oxy-border hover:bg-oxy-navy-700 focus-visible:ring-oxy-muted",
-      ghost: "bg-transparent text-oxy-muted hover:bg-oxy-navy-800 hover:text-oxy-text focus-visible:ring-oxy-muted",
-      danger: "bg-red-600 text-white hover:bg-red-500 focus-visible:ring-red-500",
+      primary:
+        "bg-gradient-to-r from-oxy-blue-600 to-oxy-violet-600 text-white hover:from-oxy-blue-500 hover:to-oxy-violet-500 focus-visible:ring-oxy-blue-500 shadow-lg shadow-oxy-blue-600/25",
+      secondary:
+        "bg-oxy-navy-800 text-oxy-text border border-oxy-border hover:bg-oxy-navy-700 focus-visible:ring-oxy-muted",
+      ghost:
+        "bg-transparent text-oxy-muted hover:bg-oxy-navy-800 hover:text-oxy-text focus-visible:ring-oxy-muted",
+      danger:
+        "bg-red-600 text-white hover:bg-red-500 focus-visible:ring-red-500",
     };
 
     const sizes = {
@@ -59,7 +75,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         {children}
       </button>
     );
-  }
+  },
 );
 
 Button.displayName = "Button";

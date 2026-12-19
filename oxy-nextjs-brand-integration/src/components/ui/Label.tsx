@@ -12,14 +12,21 @@ export const Label = forwardRef<HTMLLabelElement, LabelProps>(
     return (
       <label
         ref={ref}
-        className={cn("block text-sm font-medium text-oxy-muted mb-1.5", className)}
+        className={cn(
+          "block text-sm font-medium text-oxy-muted mb-1.5",
+          className,
+        )}
         {...props}
       >
         {children}
-        {required && <span className="text-red-400 ml-1" aria-hidden="true">*</span>}
+        {required && (
+          <span className="text-red-400 ml-1" aria-hidden="true">
+            *
+          </span>
+        )}
       </label>
     );
-  }
+  },
 );
 
 Label.displayName = "Label";

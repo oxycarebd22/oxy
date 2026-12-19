@@ -25,7 +25,9 @@ export function formatDateShort(dateString: string | null | undefined): string {
   });
 }
 
-export function formatRelativeTime(dateString: string | null | undefined): string {
+export function formatRelativeTime(
+  dateString: string | null | undefined,
+): string {
   if (!dateString) return "";
   const date = new Date(dateString);
   const now = new Date();

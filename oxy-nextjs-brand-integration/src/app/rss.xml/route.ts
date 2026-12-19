@@ -5,20 +5,31 @@ export async function GET() {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
   const siteName = "oxy";
 
-  const articles = await getArticles({ page_size: 50 });
+  let items: ArticleSummary[] = [];
+  try {
+    const response = await getArticles({ page_size: 100 });
+    items = Array.isArray(response?.items) ? response.items : [];
+  } catch {
+    items = [];
+  }
 
-  const rssItems = articles.items.map((article) => `
+  const rssItems = items
+    .map(
+      (article) => `
     <item>
       <title><![CDATA[${article.title}]]></title>
       <link>${siteUrl}/articles/${article.slug}</link>
       <guid isPermaLink="true">${siteUrl}/articles/${article.slug}</guid>
       <description><![CDATA[${article.excerpt || ""}]]></description>
+      <content:encoded><![CDATA[${article.excerpt || ""}]]></content:encoded>
       <pubDate>${new Date(article.published_at || article.updated_at).toUTCString()}</pubDate>
       <author>${article.author.name}</author>
       ${article.category ? `<category>${article.category.name}</category>` : ""}
-      ${article.tags.map(tag => `<category>${tag.name}</category>`).join("")}
+      ${(article.tags ?? []).map((tag) => `<category>${tag.name}</category>`).join("")}
     </item>
-  `).join("");
+  `,
+    )
+    .join("");
 
   const rss = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">

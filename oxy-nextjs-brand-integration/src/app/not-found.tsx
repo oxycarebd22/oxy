@@ -24,8 +24,14 @@ export default function NotFoundPage({ site }: NotFoundPageProps) {
     <MainLayout>
       <BreadcrumbJsonLd
         items={[
-          { name: "Home", url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000" },
-          { name: "404", url: `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"}/404` },
+          {
+            name: "Home",
+            url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+          },
+          {
+            name: "404",
+            url: `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"}/404`,
+          },
         ]}
       />
 
@@ -34,10 +40,14 @@ export default function NotFoundPage({ site }: NotFoundPageProps) {
           <nav className="mb-8" aria-label="Breadcrumb">
             <ol className="flex items-center gap-2 text-sm text-oxy-muted justify-center">
               <li className="flex items-center gap-2">
-                <Link href="/" className="hover:text-oxy-cyan-400">Home</Link>
+                <Link href="/" className="hover:text-oxy-cyan-400">
+                  Home
+                </Link>
                 <ChevronLeft className="h-4 w-4" />
               </li>
-              <li className="text-oxy-text font-medium" aria-current="page">404</li>
+              <li className="text-oxy-text font-medium" aria-current="page">
+                404
+              </li>
             </ol>
           </nav>
 
@@ -50,8 +60,8 @@ export default function NotFoundPage({ site }: NotFoundPageProps) {
 
             <h1 className="text-3xl font-bold mb-4">Page Not Found</h1>
             <p className="text-oxy-muted mb-8 leading-relaxed">
-              Sorry, we couldn't find the page you're looking for. It might have been moved,
-              deleted, or never existed.
+              Sorry, we couldn&apos;t find the page you&apos;re looking for. It might have
+              been moved, deleted, or never existed.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">

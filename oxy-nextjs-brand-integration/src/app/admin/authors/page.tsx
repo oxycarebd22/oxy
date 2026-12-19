@@ -6,9 +6,26 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { Badge } from "@/components/ui/Badge";
-import { getAdminAuthors, createAuthor, updateAuthor, deleteAuthor } from "@/lib/services";
+import {
+  getAdminAuthors,
+  createAuthor,
+  updateAuthor,
+  deleteAuthor,
+} from "@/lib/services";
 import type { Author } from "@/lib/types";
-import { Plus, Edit, Trash2, ChevronLeft, User, Mail, Link as LinkIcon, Twitter, Github, Linkedin, Globe } from "lucide-react";
+import {
+  Plus,
+  Edit,
+  Trash2,
+  ChevronLeft,
+  User,
+  Mail,
+  Link as LinkIcon,
+  Twitter,
+  Github,
+  Linkedin,
+  Globe,
+} from "lucide-react";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 
@@ -142,7 +159,10 @@ export default function AdminAuthorsPage() {
     return (
       <AdminLayout>
         <div className="space-y-6">
-          <div className="p-4 rounded-lg bg-red-600/20 border border-red-600/30 text-red-300" role="alert">
+          <div
+            className="p-4 rounded-lg bg-red-600/20 border border-red-600/30 text-red-300"
+            role="alert"
+          >
             {error}
           </div>
         </div>
@@ -160,14 +180,22 @@ export default function AdminAuthorsPage() {
               {authors.length} author{authors.length !== 1 ? "s" : ""} total
             </p>
           </div>
-          <Button onClick={() => { setEditingAuthor(null); setShowForm(true); }}>
+          <Button
+            onClick={() => {
+              setEditingAuthor(null);
+              setShowForm(true);
+            }}
+          >
             <Plus className="h-4 w-4 mr-2" />
             New Author
           </Button>
         </div>
 
         {error && (
-          <div className="p-4 rounded-lg bg-red-600/20 border border-red-600/30 text-red-300" role="alert">
+          <div
+            className="p-4 rounded-lg bg-red-600/20 border border-red-600/30 text-red-300"
+            role="alert"
+          >
             {error}
           </div>
         )}
@@ -175,7 +203,9 @@ export default function AdminAuthorsPage() {
         {(showForm || editingAuthor) && (
           <Card>
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-semibold">{editingAuthor ? "Edit Author" : "New Author"}</h2>
+              <h2 className="text-xl font-semibold">
+                {editingAuthor ? "Edit Author" : "New Author"}
+              </h2>
               <Button variant="ghost" size="sm" onClick={resetForm}>
                 <ChevronLeft className="h-4 w-4 mr-1" />
                 Cancel
@@ -187,14 +217,24 @@ export default function AdminAuthorsPage() {
                 <Input
                   label="Name"
                   value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, name: e.target.value })
+                  }
                   placeholder="Author name"
                   required
                 />
                 <Input
                   label="Slug"
                   value={formData.slug}
-                  onChange={(e) => setFormData({ ...formData, slug: e.target.value.toLowerCase().replace(/[^\w-]/g, "").replace(/--+/g, "-") })}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      slug: e.target.value
+                        .toLowerCase()
+                        .replace(/[^\w-]/g, "")
+                        .replace(/--+/g, "-"),
+                    })
+                  }
                   placeholder="auto-generated"
                   required
                 />
@@ -203,7 +243,9 @@ export default function AdminAuthorsPage() {
               <Textarea
                 label="Bio"
                 value={formData.bio}
-                onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, bio: e.target.value })
+                }
                 placeholder="Author biography"
                 rows={3}
               />
@@ -211,37 +253,76 @@ export default function AdminAuthorsPage() {
               <Input
                 label="Avatar URL"
                 value={formData.avatar_url}
-                onChange={(e) => setFormData({ ...formData, avatar_url: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, avatar_url: e.target.value })
+                }
                 placeholder="https://example.com/avatar.jpg"
               />
 
               <Input
                 label="Email"
                 value={formData.email}
-                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, email: e.target.value })
+                }
                 placeholder="author@example.com"
               />
 
-              <h4 className="text-sm font-medium text-oxy-muted border-t border-oxy-border pt-4">Social Links</h4>
+              <h4 className="text-sm font-medium text-oxy-muted border-t border-oxy-border pt-4">
+                Social Links
+              </h4>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Input label="Twitter URL" value={formData.twitter_url} onChange={(e) => setFormData({ ...formData, twitter_url: e.target.value })} placeholder="https://twitter.com/username" />
-                <Input label="LinkedIn URL" value={formData.linkedin_url} onChange={(e) => setFormData({ ...formData, linkedin_url: e.target.value })} placeholder="https://linkedin.com/in/username" />
-                <Input label="GitHub URL" value={formData.github_url} onChange={(e) => setFormData({ ...formData, github_url: e.target.value })} placeholder="https://github.com/username" />
-                <Input label="Website URL" value={formData.website_url} onChange={(e) => setFormData({ ...formData, website_url: e.target.value })} placeholder="https://example.com" />
+                <Input
+                  label="Twitter URL"
+                  value={formData.twitter_url}
+                  onChange={(e) =>
+                    setFormData({ ...formData, twitter_url: e.target.value })
+                  }
+                  placeholder="https://twitter.com/username"
+                />
+                <Input
+                  label="LinkedIn URL"
+                  value={formData.linkedin_url}
+                  onChange={(e) =>
+                    setFormData({ ...formData, linkedin_url: e.target.value })
+                  }
+                  placeholder="https://linkedin.com/in/username"
+                />
+                <Input
+                  label="GitHub URL"
+                  value={formData.github_url}
+                  onChange={(e) =>
+                    setFormData({ ...formData, github_url: e.target.value })
+                  }
+                  placeholder="https://github.com/username"
+                />
+                <Input
+                  label="Website URL"
+                  value={formData.website_url}
+                  onChange={(e) =>
+                    setFormData({ ...formData, website_url: e.target.value })
+                  }
+                  placeholder="https://example.com"
+                />
               </div>
 
               <label className="flex items-center gap-3 p-3 rounded-lg border border-oxy-border hover:bg-oxy-navy-800 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={formData.is_active}
-                  onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, is_active: e.target.checked })
+                  }
                   className="h-4 w-4 rounded border-oxy-border text-oxy-blue-600 focus:ring-oxy-blue-500"
                 />
                 <span className="font-medium">Active</span>
               </label>
 
               {formError && (
-                <div className="p-4 rounded-lg bg-red-600/20 border border-red-600/30 text-red-300" role="alert">
+                <div
+                  className="p-4 rounded-lg bg-red-600/20 border border-red-600/30 text-red-300"
+                  role="alert"
+                >
                   {formError}
                 </div>
               )}
@@ -250,7 +331,11 @@ export default function AdminAuthorsPage() {
                 <Button variant="secondary" type="button" onClick={resetForm}>
                   Cancel
                 </Button>
-                <Button type="submit" loading={formLoading} disabled={formLoading}>
+                <Button
+                  type="submit"
+                  loading={formLoading}
+                  disabled={formLoading}
+                >
                   {editingAuthor ? "Update" : "Create"} Author
                 </Button>
               </div>
@@ -263,46 +348,79 @@ export default function AdminAuthorsPage() {
             <table className="w-full" role="table">
               <thead>
                 <tr className="border-b border-oxy-border">
-                  <th className="px-4 py-3 text-left text-sm font-medium text-oxy-muted">Author</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-oxy-muted hidden md:table-cell">Bio</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-oxy-muted">Status</th>
-                  <th className="px-4 py-3 text-right text-sm font-medium text-oxy-muted">Actions</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-oxy-muted">
+                    Author
+                  </th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-oxy-muted hidden md:table-cell">
+                    Bio
+                  </th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-oxy-muted">
+                    Status
+                  </th>
+                  <th className="px-4 py-3 text-right text-sm font-medium text-oxy-muted">
+                    Actions
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {authors.map((author) => (
-                  <tr key={author.id} className="border-b border-oxy-border/50 hover:bg-oxy-navy-800/50">
+                  <tr
+                    key={author.id}
+                    className="border-b border-oxy-border/50 hover:bg-oxy-navy-800/50"
+                  >
                     <td className="px-4 py-4">
                       <div className="flex items-center gap-3">
                         {author.avatar_url ? (
-                          <img src={author.avatar_url} alt="" className="h-10 w-10 rounded-full" />
+                          <img
+                            src={author.avatar_url}
+                            alt=""
+                            className="h-10 w-10 rounded-full"
+                          />
                         ) : (
                           <div className="h-10 w-10 rounded-full bg-oxy-blue-600/20 flex items-center justify-center text-lg font-medium text-oxy-blue-400">
                             {author.name.charAt(0)}
                           </div>
                         )}
                         <div>
-                          <Link href={`/admin/authors/${author.id}`} className="font-medium text-oxy-text hover:text-oxy-cyan-400">
+                          <Link
+                            href={`/admin/authors/${author.id}`}
+                            className="font-medium text-oxy-text hover:text-oxy-cyan-400"
+                          >
                             {author.name}
                           </Link>
-                          <p className="text-xs text-oxy-muted">Slug: {author.slug}</p>
+                          <p className="text-xs text-oxy-muted">
+                            Slug: {author.slug}
+                          </p>
                         </div>
                       </div>
                     </td>
                     <td className="px-4 py-4 hidden md:table-cell">
-                      <p className="text-oxy-muted line-clamp-2 max-w-xs">{author.bio || "—"}</p>
+                      <p className="text-oxy-muted line-clamp-2 max-w-xs">
+                        {author.bio || "—"}
+                      </p>
                     </td>
                     <td className="px-4 py-4">
-                      <Badge variant={author.is_active ? "success" : "default"} size="sm">
+                      <Badge
+                        variant={author.is_active ? "success" : "default"}
+                        size="sm"
+                      >
                         {author.is_active ? "Active" : "Inactive"}
                       </Badge>
                     </td>
                     <td className="px-4 py-4 text-right">
                       <div className="flex items-center justify-end gap-2">
-                        <Button variant="ghost" size="sm" onClick={() => handleEdit(author)}>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleEdit(author)}
+                        >
                           <Edit className="h-4 w-4" />
                         </Button>
-                        <Button variant="ghost" size="sm" onClick={() => handleDelete(author.id)}>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleDelete(author.id)}
+                        >
                           <Trash2 className="h-4 w-4" />
                         </Button>
                       </div>

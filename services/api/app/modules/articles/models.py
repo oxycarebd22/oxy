@@ -5,8 +5,8 @@ from sqlalchemy import Boolean, DateTime, ForeignKey, Index, Integer, String, Te
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.db.session import Base
 from app.db.base import TimestampMixin
+from app.db.session import Base
 
 
 class ArticleStatus(str, enum.Enum):

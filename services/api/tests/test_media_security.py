@@ -1,15 +1,13 @@
 """Media Upload and Security Tests for OXY API"""
 
-import pytest
 from datetime import datetime, timezone
-from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session
 from io import BytesIO
 
-from app.db.models import (
-    Article, ArticleStatus, Author, Category, Media, MediaType, Site, SiteStatus, User, UserRole
-)
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
+
 from app.core.security import get_password_hash
+from app.db.models import Article, ArticleStatus, Media, MediaType, User, UserRole
 
 
 class TestMediaUpload:
@@ -172,7 +170,6 @@ class TestMediaUpload:
 
     def test_list_media(self, client: TestClient, setup_media_site, db_session: Session):
         """List media files"""
-        from app.db.models import Media, MediaType
         media1 = Media(site_id=setup_media_site["site"].id, article_id=None, uploaded_by_id=setup_media_site["editor"].id, storage_key="test/key1.jpg", original_filename="test1.jpg", mime_type="image/jpeg", media_type=MediaType.IMAGE, file_size=1000, width=100, height=100, is_processed=True)
         media2 = Media(site_id=setup_media_site["site"].id, article_id=None, uploaded_by_id=setup_media_site["editor"].id, storage_key="test/key2.png", original_filename="test2.png", mime_type="image/png", media_type=MediaType.IMAGE, file_size=2000, width=200, height=200, is_processed=True)
         db_session.add_all([media1, media2])
@@ -185,7 +182,6 @@ class TestMediaUpload:
 
     def test_delete_media(self, client: TestClient, setup_media_site, db_session: Session):
         """Delete media file"""
-        from app.db.models import Media, MediaType
         media = Media(site_id=setup_media_site["site"].id, article_id=None, uploaded_by_id=setup_media_site["editor"].id, storage_key="test/delete.jpg", original_filename="delete.jpg", mime_type="image/jpeg", media_type=MediaType.IMAGE, file_size=1000, is_processed=True)
         db_session.add(media)
         db_session.commit()
@@ -195,13 +191,12 @@ class TestMediaUpload:
         response = client.delete(f"/api/v1/admin/media/{media.id}", headers={"Authorization": f"Bearer {token}", "X-Site_Key": "test-site"})
         assert response.status_code == 204
 
-        response = client.get(f"/api/v1/admin/media", headers={"Authorization": f"Bearer {token}", "X-Site_Key": "test-site"})
+        response = client.get("/api/v1/admin/media", headers={"Authorization": f"Bearer {token}", "X-Site_Key": "test-site"})
         items = response.json()["items"]
         assert media.id not in [m["id"] for m in items]
 
     def test_delete_media_attached_to_article_fails(self, client: TestClient, setup_media_site, db_session: Session):
         """Cannot delete media attached to article"""
-        from app.db.models import Media, MediaType, Article, ArticleStatus
         article = Article(site_id=setup_media_site["site"].id, author_id=setup_media_site["author"].id, category_id=setup_media_site["category"].id, slug="article-with-media", title="Article", content="Content", status=ArticleStatus.PUBLISHED, published_at=datetime.now(timezone.utc))
         db_session.add(article)
         db_session.flush()

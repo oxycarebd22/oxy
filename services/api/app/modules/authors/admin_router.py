@@ -30,7 +30,7 @@ def list_authors_admin(
         .limit(pagination.page_size)
     )
     count_stmt = select(func.count(Author.id)).where(Author.site_id == current_site.id)
-    
+
     total = int(db.scalar(count_stmt) or 0)
     authors = list(db.scalars(stmt).all())
     pages = (total + pagination.page_size - 1) // pagination.page_size if total > 0 else 0

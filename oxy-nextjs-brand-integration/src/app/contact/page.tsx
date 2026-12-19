@@ -3,12 +3,14 @@ import { MainLayout } from "@/components/layout/MainLayout";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import { getSite } from "@/lib/services";
 import type { Site } from "@/lib/types";
-import { ChevronLeft, Mail, MessageSquare, MapPin, Clock, Github, Twitter, Linkedin } from "lucide-react";
+import { ContactForm } from "@/components/contact/ContactForm";
+import { ChevronLeft, Mail, Github, Twitter, Clock } from "lucide-react";
 import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Get in touch with the oxy team. We welcome feedback, corrections, and collaboration inquiries.",
+  description:
+    "Get in touch with the oxy team. We welcome feedback, corrections, and collaboration inquiries.",
 };
 
 export default async function ContactPage() {
@@ -37,7 +39,7 @@ export default async function ContactPage() {
 
           <h1 className="text-4xl sm:text-5xl font-bold tracking-tight mb-6">Contact Us</h1>
           <p className="text-xl text-oxy-muted leading-relaxed mb-10 max-w-3xl">
-            We'd love to hear from you. Whether you have feedback, found an error, or want to collaborate,
+            We&apos;d love to hear from you. Whether you have feedback, found an error, or want to collaborate,
             reach out through any of the channels below.
           </p>
         </div>
@@ -46,62 +48,7 @@ export default async function ContactPage() {
       <section className="py-16 lg:py-24">
         <div className="oxy-container">
           <div className="grid gap-8 lg:grid-cols-2 max-w-5xl mx-auto">
-            <div>
-              <h2 className="text-2xl font-bold mb-6">Send a Message</h2>
-              <form className="space-y-6" action="/api/contact" method="POST">
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <label htmlFor="name" className="label">Name</label>
-                    <input
-                      type="text"
-                      id="name"
-                      name="name"
-                      className="input"
-                      required
-                      placeholder="Your name"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="email" className="label">Email</label>
-                    <input
-                      type="email"
-                      id="email"
-                      name="email"
-                      className="input"
-                      required
-                      placeholder="your@email.com"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label htmlFor="subject" className="label">Subject</label>
-                  <select id="subject" name="subject" className="input" required>
-                    <option value="">Select a topic</option>
-                    <option value="feedback">Feedback & Suggestions</option>
-                    <option value="correction">Content Correction</option>
-                    <option value="collaboration">Collaboration / Guest Post</option>
-                    <option value="advertising">Advertising Inquiry</option>
-                    <option value="technical">Technical Issue</option>
-                    <option value="other">Other</option>
-                  </select>
-                </div>
-                <div>
-                  <label htmlFor="message" className="label">Message</label>
-                  <textarea
-                    id="message"
-                    name="message"
-                    rows={6}
-                    className="input min-h-[150px] resize-y"
-                    required
-                    placeholder="Tell us more..."
-                  />
-                </div>
-                <button type="submit" className="btn-primary w-full sm:w-auto">
-                  Send Message
-                </button>
-              </form>
-            </div>
-
+            <ContactForm />
             <div>
               <h2 className="text-2xl font-bold mb-6">Other Ways to Connect</h2>
               <div className="space-y-4">
@@ -175,7 +122,7 @@ export default async function ContactPage() {
             </li>
             <li className="flex items-start gap-2">
               <span className="flex-shrink-0 h-5 w-5 rounded bg-oxy-blue-600/20 flex items-center justify-center text-oxy-blue-400">2</span>
-              Review the <Link href="/faq" className="underline hover:text-oxy-cyan-400">FAQ</Link> (coming soon)
+              Review the <Link href="/faq" className="underline hover:text-oxy-cyan-400">FAQ</Link>
             </li>
             <li className="flex items-start gap-2">
               <span className="flex-shrink-0 h-5 w-5 rounded bg-oxy-blue-600/20 flex items-center justify-center text-oxy-blue-400">3</span>
@@ -190,4 +137,8 @@ export default async function ContactPage() {
       </section>
     </MainLayout>
   );
+}
+
+function cardClass(className?: string) {
+  return ["p-4 card", className].filter(Boolean).join(" ");
 }

@@ -6,9 +6,30 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Badge, StatusBadge } from "@/components/ui/Badge";
-import { getAdminArticles, getAdminCategories, getAdminAuthors } from "@/lib/services";
-import type { ArticleAdmin, Category, Author, PaginatedResponse } from "@/lib/types";
-import { Plus, Search, Filter, ChevronLeft, ChevronRight, MoreVertical, Edit, Trash2, Eye, Clock, Calendar } from "lucide-react";
+import {
+  getAdminArticles,
+  getAdminCategories,
+  getAdminAuthors,
+} from "@/lib/services";
+import type {
+  ArticleAdmin,
+  Category,
+  Author,
+  PaginatedResponse,
+} from "@/lib/types";
+import {
+  Plus,
+  Search,
+  Filter,
+  ChevronLeft,
+  ChevronRight,
+  MoreVertical,
+  Edit,
+  Trash2,
+  Eye,
+  Clock,
+  Calendar,
+} from "lucide-react";
 import Link from "next/link";
 import { formatDate, formatRelativeTime } from "@/lib/utils";
 import { useSearchParams } from "next/navigation";
@@ -27,7 +48,8 @@ const STATUS_OPTIONS = [
 
 export default function AdminArticlesPage() {
   const searchParams = useSearchParams();
-  const [articles, setArticles] = useState<PaginatedResponse<ArticleAdmin> | null>(null);
+  const [articles, setArticles] =
+    useState<PaginatedResponse<ArticleAdmin> | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [authors, setAuthors] = useState<Author[]>([]);
   const [loading, setLoading] = useState(true);
@@ -40,9 +62,15 @@ export default function AdminArticlesPage() {
         const [articlesData, categoriesData, authorsData] = await Promise.all([
           getAdminArticles({
             status: searchParams.get("status") || undefined,
-            category_id: searchParams.get("category_id") ? parseInt(searchParams.get("category_id")!) : undefined,
-            author_id: searchParams.get("author_id") ? parseInt(searchParams.get("author_id")!) : undefined,
-            page: searchParams.get("page") ? parseInt(searchParams.get("page")!) : undefined,
+            category_id: searchParams.get("category_id")
+              ? parseInt(searchParams.get("category_id")!)
+              : undefined,
+            author_id: searchParams.get("author_id")
+              ? parseInt(searchParams.get("author_id")!)
+              : undefined,
+            page: searchParams.get("page")
+              ? parseInt(searchParams.get("page")!)
+              : undefined,
           }),
           getAdminCategories(),
           getAdminAuthors(),
@@ -83,7 +111,10 @@ export default function AdminArticlesPage() {
     return (
       <AdminLayout>
         <div className="space-y-6">
-          <div className="p-4 rounded-lg bg-red-600/20 border border-red-600/30 text-red-300" role="alert">
+          <div
+            className="p-4 rounded-lg bg-red-600/20 border border-red-600/30 text-red-300"
+            role="alert"
+          >
             {error}
           </div>
         </div>
@@ -92,7 +123,11 @@ export default function AdminArticlesPage() {
   }
 
   if (!articles) {
-    return <AdminLayout><div>No data</div></AdminLayout>;
+    return (
+      <AdminLayout>
+        <div>No data</div>
+      </AdminLayout>
+    );
   }
 
   const currentPage = parseInt(searchParams.get("page") || "1", 10);
@@ -145,19 +180,37 @@ export default function AdminArticlesPage() {
               options={STATUS_OPTIONS}
               placeholder="Filter by status"
               value={searchParams.get("status") || ""}
-              onChange={(e) => window.location.href = buildUrl({ ...Object.fromEntries(searchParams), status: e.target.value || undefined, page: undefined })}
+              onChange={(e) =>
+                (window.location.href = buildUrl({
+                  ...Object.fromEntries(searchParams),
+                  status: e.target.value || undefined,
+                  page: undefined,
+                }))
+              }
             />
             <Select
               options={categoryOptions}
               placeholder="Filter by category"
               value={searchParams.get("category_id") || ""}
-              onChange={(e) => window.location.href = buildUrl({ ...Object.fromEntries(searchParams), category_id: e.target.value || undefined, page: undefined })}
+              onChange={(e) =>
+                (window.location.href = buildUrl({
+                  ...Object.fromEntries(searchParams),
+                  category_id: e.target.value || undefined,
+                  page: undefined,
+                }))
+              }
             />
             <Select
               options={authorOptions}
               placeholder="Filter by author"
               value={searchParams.get("author_id") || ""}
-              onChange={(e) => window.location.href = buildUrl({ ...Object.fromEntries(searchParams), author_id: e.target.value || undefined, page: undefined })}
+              onChange={(e) =>
+                (window.location.href = buildUrl({
+                  ...Object.fromEntries(searchParams),
+                  author_id: e.target.value || undefined,
+                  page: undefined,
+                }))
+              }
             />
           </div>
 
@@ -165,31 +218,57 @@ export default function AdminArticlesPage() {
             <table className="w-full" role="table">
               <thead>
                 <tr className="border-b border-oxy-border">
-                  <th className="px-4 py-3 text-left text-sm font-medium text-oxy-muted">Article</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-oxy-muted hidden md:table-cell">Author</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-oxy-muted hidden lg:table-cell">Category</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-oxy-muted">Status</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-oxy-muted hidden md:table-cell">Updated</th>
-                  <th className="px-4 py-3 text-right text-sm font-medium text-oxy-muted">Actions</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-oxy-muted">
+                    Article
+                  </th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-oxy-muted hidden md:table-cell">
+                    Author
+                  </th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-oxy-muted hidden lg:table-cell">
+                    Category
+                  </th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-oxy-muted">
+                    Status
+                  </th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-oxy-muted hidden md:table-cell">
+                    Updated
+                  </th>
+                  <th className="px-4 py-3 text-right text-sm font-medium text-oxy-muted">
+                    Actions
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {articles.items.map((article) => (
-                  <tr key={article.id} className="border-b border-oxy-border/50 hover:bg-oxy-navy-800/50">
+                  <tr
+                    key={article.id}
+                    className="border-b border-oxy-border/50 hover:bg-oxy-navy-800/50"
+                  >
                     <td className="px-4 py-4">
-                      <Link href={`/admin/articles/${article.id}`} className="font-medium text-oxy-text hover:text-oxy-cyan-400 block truncate max-w-xs">
+                      <Link
+                        href={`/admin/articles/${article.id}`}
+                        className="font-medium text-oxy-text hover:text-oxy-cyan-400 block truncate max-w-xs"
+                      >
                         {article.title}
                       </Link>
-                      <p className="text-xs text-oxy-muted mt-1">Slug: {article.slug}</p>
+                      <p className="text-xs text-oxy-muted mt-1">
+                        Slug: {article.slug}
+                      </p>
                     </td>
                     <td className="px-4 py-4 hidden md:table-cell">
-                      <Link href={`/admin/authors/${article.author.id}`} className="text-sm text-oxy-text hover:text-oxy-cyan-400">
+                      <Link
+                        href={`/admin/authors/${article.author.id}`}
+                        className="text-sm text-oxy-text hover:text-oxy-cyan-400"
+                      >
                         {article.author.name}
                       </Link>
                     </td>
                     <td className="px-4 py-4 hidden lg:table-cell">
                       {article.category ? (
-                        <Link href={`/admin/categories/${article.category.id}`} className="text-sm text-oxy-muted hover:text-oxy-cyan-400">
+                        <Link
+                          href={`/admin/categories/${article.category.id}`}
+                          className="text-sm text-oxy-muted hover:text-oxy-cyan-400"
+                        >
                           {article.category.name}
                         </Link>
                       ) : (
@@ -220,7 +299,10 @@ export default function AdminArticlesPage() {
                         >
                           <Edit className="h-4 w-4" />
                         </Link>
-                        <button className="p-2 rounded-lg text-oxy-muted hover:text-red-400 hover:bg-oxy-navy-800 transition-colors" aria-label="Delete">
+                        <button
+                          className="p-2 rounded-lg text-oxy-muted hover:text-red-400 hover:bg-oxy-navy-800 transition-colors"
+                          aria-label="Delete"
+                        >
                           <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
@@ -241,7 +323,12 @@ export default function AdminArticlesPage() {
                   variant="secondary"
                   size="sm"
                   disabled={currentPage === 1}
-                  onClick={() => window.location.href = buildUrl({ ...Object.fromEntries(searchParams), page: (currentPage - 1).toString() })}
+                  onClick={() =>
+                    (window.location.href = buildUrl({
+                      ...Object.fromEntries(searchParams),
+                      page: (currentPage - 1).toString(),
+                    }))
+                  }
                   aria-label="Previous page"
                 >
                   <ChevronLeft className="h-4 w-4" />
@@ -250,7 +337,12 @@ export default function AdminArticlesPage() {
                   variant="secondary"
                   size="sm"
                   disabled={currentPage === articles.pages}
-                  onClick={() => window.location.href = buildUrl({ ...Object.fromEntries(searchParams), page: (currentPage + 1).toString() })}
+                  onClick={() =>
+                    (window.location.href = buildUrl({
+                      ...Object.fromEntries(searchParams),
+                      page: (currentPage + 1).toString(),
+                    }))
+                  }
                   aria-label="Next page"
                 >
                   <ChevronRight className="h-4 w-4" />

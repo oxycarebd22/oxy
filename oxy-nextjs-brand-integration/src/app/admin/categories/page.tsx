@@ -7,9 +7,22 @@ import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { Select } from "@/components/ui/Select";
 import { Badge } from "@/components/ui/Badge";
-import { getAdminCategories, createCategory, updateCategory, deleteCategory } from "@/lib/services";
+import {
+  getAdminCategories,
+  createCategory,
+  updateCategory,
+  deleteCategory,
+} from "@/lib/services";
 import type { Category } from "@/lib/types";
-import { Plus, Edit, Trash2, ChevronLeft, BookOpen, FolderOpen, MoreVertical } from "lucide-react";
+import {
+  Plus,
+  Edit,
+  Trash2,
+  ChevronLeft,
+  BookOpen,
+  FolderOpen,
+  MoreVertical,
+} from "lucide-react";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 
@@ -39,7 +52,9 @@ export default function AdminCategoriesPage() {
         const data = await getAdminCategories();
         setCategories(data);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to load categories");
+        setError(
+          err instanceof Error ? err.message : "Failed to load categories",
+        );
       } finally {
         setLoading(false);
       }
@@ -139,7 +154,10 @@ export default function AdminCategoriesPage() {
     return (
       <AdminLayout>
         <div className="space-y-6">
-          <div className="p-4 rounded-lg bg-red-600/20 border border-red-600/30 text-red-300" role="alert">
+          <div
+            className="p-4 rounded-lg bg-red-600/20 border border-red-600/30 text-red-300"
+            role="alert"
+          >
             {error}
           </div>
         </div>
@@ -157,17 +175,26 @@ export default function AdminCategoriesPage() {
           <div>
             <h1 className="text-3xl font-bold">Categories</h1>
             <p className="text-oxy-muted mt-1">
-              {categories.length} categor{categories.length === 1 ? "y" : "ies"} total
+              {categories.length} categor{categories.length === 1 ? "y" : "ies"}{" "}
+              total
             </p>
           </div>
-          <Button onClick={() => { setEditingCategory(null); setShowForm(true); }}>
+          <Button
+            onClick={() => {
+              setEditingCategory(null);
+              setShowForm(true);
+            }}
+          >
             <Plus className="h-4 w-4 mr-2" />
             New Category
           </Button>
         </div>
 
         {error && (
-          <div className="p-4 rounded-lg bg-red-600/20 border border-red-600/30 text-red-300" role="alert">
+          <div
+            className="p-4 rounded-lg bg-red-600/20 border border-red-600/30 text-red-300"
+            role="alert"
+          >
             {error}
           </div>
         )}
@@ -175,7 +202,9 @@ export default function AdminCategoriesPage() {
         {(showForm || editingCategory) && (
           <Card>
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-semibold">{editingCategory ? "Edit Category" : "New Category"}</h2>
+              <h2 className="text-xl font-semibold">
+                {editingCategory ? "Edit Category" : "New Category"}
+              </h2>
               <Button variant="ghost" size="sm" onClick={resetForm}>
                 <ChevronLeft className="h-4 w-4 mr-1" />
                 Cancel
@@ -187,14 +216,24 @@ export default function AdminCategoriesPage() {
                 <Input
                   label="Name"
                   value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, name: e.target.value })
+                  }
                   placeholder="Category name"
                   required
                 />
                 <Input
                   label="Slug"
                   value={formData.slug}
-                  onChange={(e) => setFormData({ ...formData, slug: e.target.value.toLowerCase().replace(/[^\w-]/g, "").replace(/--+/g, "-") })}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      slug: e.target.value
+                        .toLowerCase()
+                        .replace(/[^\w-]/g, "")
+                        .replace(/--+/g, "-"),
+                    })
+                  }
                   placeholder="auto-generated"
                   required
                 />
@@ -203,16 +242,25 @@ export default function AdminCategoriesPage() {
               <Textarea
                 label="Description"
                 value={formData.description}
-                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, description: e.target.value })
+                }
                 placeholder="Category description"
                 rows={3}
               />
 
               <Select
                 label="Parent Category"
-                options={[{ value: "", label: "None (Top Level)" }, ...topLevelCategories.filter(c => c.id !== editingCategory?.id).map(c => ({ value: c.id.toString(), label: c.name }))]}
+                options={[
+                  { value: "", label: "None (Top Level)" },
+                  ...topLevelCategories
+                    .filter((c) => c.id !== editingCategory?.id)
+                    .map((c) => ({ value: c.id.toString(), label: c.name })),
+                ]}
                 value={formData.parent_id}
-                onChange={(e) => setFormData({ ...formData, parent_id: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, parent_id: e.target.value })
+                }
                 placeholder="Select parent (optional)"
               />
 
@@ -221,20 +269,32 @@ export default function AdminCategoriesPage() {
                   label="Display Order"
                   type="number"
                   value={formData.display_order}
-                  onChange={(e) => setFormData({ ...formData, display_order: parseInt(e.target.value) || 0 })}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      display_order: parseInt(e.target.value) || 0,
+                    })
+                  }
                   min="0"
                 />
                 <Input
                   label="Meta Title"
                   value={formData.meta_title}
-                  onChange={(e) => setFormData({ ...formData, meta_title: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, meta_title: e.target.value })
+                  }
                   placeholder="SEO title (max 60 chars)"
                   maxLength={60}
                 />
                 <Input
                   label="Meta Description"
                   value={formData.meta_description}
-                  onChange={(e) => setFormData({ ...formData, meta_description: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      meta_description: e.target.value,
+                    })
+                  }
                   placeholder="SEO description (max 160 chars)"
                   maxLength={160}
                 />
@@ -244,14 +304,19 @@ export default function AdminCategoriesPage() {
                 <input
                   type="checkbox"
                   checked={formData.is_active}
-                  onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, is_active: e.target.checked })
+                  }
                   className="h-4 w-4 rounded border-oxy-border text-oxy-blue-600 focus:ring-oxy-blue-500"
                 />
                 <span className="font-medium">Active</span>
               </label>
 
               {formError && (
-                <div className="p-4 rounded-lg bg-red-600/20 border border-red-600/30 text-red-300" role="alert">
+                <div
+                  className="p-4 rounded-lg bg-red-600/20 border border-red-600/30 text-red-300"
+                  role="alert"
+                >
                   {formError}
                 </div>
               )}
@@ -260,7 +325,11 @@ export default function AdminCategoriesPage() {
                 <Button variant="secondary" type="button" onClick={resetForm}>
                   Cancel
                 </Button>
-                <Button type="submit" loading={formLoading} disabled={formLoading}>
+                <Button
+                  type="submit"
+                  loading={formLoading}
+                  disabled={formLoading}
+                >
                   {editingCategory ? "Update" : "Create"} Category
                 </Button>
               </div>
@@ -273,11 +342,21 @@ export default function AdminCategoriesPage() {
             <table className="w-full" role="table">
               <thead>
                 <tr className="border-b border-oxy-border">
-                  <th className="px-4 py-3 text-left text-sm font-medium text-oxy-muted">Category</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-oxy-muted hidden md:table-cell">Parent</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-oxy-muted">Order</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-oxy-muted">Status</th>
-                  <th className="px-4 py-3 text-right text-sm font-medium text-oxy-muted">Actions</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-oxy-muted">
+                    Category
+                  </th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-oxy-muted hidden md:table-cell">
+                    Parent
+                  </th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-oxy-muted">
+                    Order
+                  </th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-oxy-muted">
+                    Status
+                  </th>
+                  <th className="px-4 py-3 text-right text-sm font-medium text-oxy-muted">
+                    Actions
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -288,60 +367,101 @@ export default function AdminCategoriesPage() {
                         <div className="flex items-center gap-3">
                           <BookOpen className="h-5 w-5 text-oxy-blue-400" />
                           <div>
-                            <Link href={`/admin/categories/${category.id}`} className="font-medium text-oxy-text hover:text-oxy-cyan-400">
+                            <Link
+                              href={`/admin/categories/${category.id}`}
+                              className="font-medium text-oxy-text hover:text-oxy-cyan-400"
+                            >
                               {category.name}
                             </Link>
-                            <p className="text-xs text-oxy-muted">Slug: {category.slug}</p>
+                            <p className="text-xs text-oxy-muted">
+                              Slug: {category.slug}
+                            </p>
                           </div>
                         </div>
                       </td>
                       <td className="px-4 py-4 hidden md:table-cell">—</td>
-                      <td className="px-4 py-4 text-sm text-oxy-muted">{category.display_order}</td>
+                      <td className="px-4 py-4 text-sm text-oxy-muted">
+                        {category.display_order}
+                      </td>
                       <td className="px-4 py-4">
-                        <Badge variant={category.is_active ? "success" : "default"} size="sm">
+                        <Badge
+                          variant={category.is_active ? "success" : "default"}
+                          size="sm"
+                        >
                           {category.is_active ? "Active" : "Inactive"}
                         </Badge>
                       </td>
                       <td className="px-4 py-4 text-right">
                         <div className="flex items-center justify-end gap-2">
-                          <Button variant="ghost" size="sm" onClick={() => handleEdit(category)}>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleEdit(category)}
+                          >
                             <Edit className="h-4 w-4" />
                           </Button>
-                          <Button variant="ghost" size="sm" onClick={() => handleDelete(category.id)}>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleDelete(category.id)}
+                          >
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         </div>
                       </td>
                     </tr>
-                    {subCategories.filter(c => c.parent_id === category.id).map((sub) => (
-                      <tr key={sub.id} className="border-b border-oxy-border/50 hover:bg-oxy-navy-800/50 pl-8">
-                        <td className="px-4 py-4">
-                          <div className="flex items-center gap-3">
-                            <FolderOpen className="h-5 w-5 text-oxy-muted" />
-                            <Link href={`/admin/categories/${sub.id}`} className="font-medium text-oxy-text hover:text-oxy-cyan-400">
-                              {sub.name}
-                            </Link>
-                          </div>
-                        </td>
-                        <td className="px-4 py-4 hidden md:table-cell text-sm text-oxy-muted">{category.name}</td>
-                        <td className="px-4 py-4 text-sm text-oxy-muted">{sub.display_order}</td>
-                        <td className="px-4 py-4">
-                          <Badge variant={sub.is_active ? "success" : "default"} size="sm">
-                            {sub.is_active ? "Active" : "Inactive"}
-                          </Badge>
-                        </td>
-                        <td className="px-4 py-4 text-right">
-                          <div className="flex items-center justify-end gap-2">
-                            <Button variant="ghost" size="sm" onClick={() => handleEdit(sub)}>
-                              <Edit className="h-4 w-4" />
-                            </Button>
-                            <Button variant="ghost" size="sm" onClick={() => handleDelete(sub.id)}>
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
+                    {subCategories
+                      .filter((c) => c.parent_id === category.id)
+                      .map((sub) => (
+                        <tr
+                          key={sub.id}
+                          className="border-b border-oxy-border/50 hover:bg-oxy-navy-800/50 pl-8"
+                        >
+                          <td className="px-4 py-4">
+                            <div className="flex items-center gap-3">
+                              <FolderOpen className="h-5 w-5 text-oxy-muted" />
+                              <Link
+                                href={`/admin/categories/${sub.id}`}
+                                className="font-medium text-oxy-text hover:text-oxy-cyan-400"
+                              >
+                                {sub.name}
+                              </Link>
+                            </div>
+                          </td>
+                          <td className="px-4 py-4 hidden md:table-cell text-sm text-oxy-muted">
+                            {category.name}
+                          </td>
+                          <td className="px-4 py-4 text-sm text-oxy-muted">
+                            {sub.display_order}
+                          </td>
+                          <td className="px-4 py-4">
+                            <Badge
+                              variant={sub.is_active ? "success" : "default"}
+                              size="sm"
+                            >
+                              {sub.is_active ? "Active" : "Inactive"}
+                            </Badge>
+                          </td>
+                          <td className="px-4 py-4 text-right">
+                            <div className="flex items-center justify-end gap-2">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleEdit(sub)}
+                              >
+                                <Edit className="h-4 w-4" />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleDelete(sub.id)}
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
                   </React.Fragment>
                 ))}
               </tbody>

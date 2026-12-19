@@ -1,7 +1,6 @@
 import os
 import platform
 from collections.abc import Generator
-from datetime import datetime, timezone
 
 import pytest
 from fastapi.testclient import TestClient
@@ -49,9 +48,7 @@ def _reset_rate_limiter():
         limiter._storage.storage.clear()
 
 
-from app.db.models import (
-    Article, ArticleStatus, Author, Category, Site, SiteStatus, Tag, User, UserRole
-)
+from app.db.models import Author, Category, Site, SiteStatus, Tag, User, UserRole
 
 
 def _ensure_test_database(test_url_str: str) -> None:

@@ -43,7 +43,9 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
 
           {process.env.NODE_ENV === "development" && error.digest && (
             <details className="mt-8 text-left">
-              <summary className="text-sm text-oxy-muted cursor-pointer">Error Details (Development)</summary>
+              <summary className="text-sm text-oxy-muted cursor-pointer">
+                Error Details (Development)
+              </summary>
               <pre className="mt-4 p-4 bg-oxy-navy-900 rounded-lg text-xs text-oxy-muted overflow-auto">
                 {error.message}
                 {error.digest && `\nDigest: ${error.digest}`}

@@ -9,7 +9,10 @@ export function generateArticleJsonLd(article: ArticleDetail, site: Site) {
     "@type": article.schema_type || "Article",
     headline: article.title,
     description: article.excerpt || article.meta_description,
-    image: article.og_image_url || article.featured_image_url || `${siteUrl}/brand/oxy-og-1200x630.png`,
+    image:
+      article.og_image_url ||
+      article.featured_image_url ||
+      `${siteUrl}/brand/oxy-og-1200x630.png`,
     datePublished: article.published_at,
     dateModified: article.updated_at,
     author: {
@@ -33,10 +36,15 @@ export function generateArticleJsonLd(article: ArticleDetail, site: Site) {
     ...(article.tags.length > 0 && {
       keywords: article.tags.map((t) => t.name).join(", "),
     }),
+    ...(article.tags.length > 0 && {
+      articleSection: article.tags.map((t) => t.name),
+    }),
   };
 }
 
-export function generateBreadcrumbJsonLd(items: Array<{ name: string; url: string }>) {
+export function generateBreadcrumbJsonLd(
+  items: Array<{ name: string; url: string }>,
+) {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",

@@ -1,8 +1,8 @@
 from sqlalchemy import ForeignKey, Index, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.db.session import Base
 from app.db.base import TimestampMixin
+from app.db.session import Base
 
 
 class AuditLog(Base, TimestampMixin):

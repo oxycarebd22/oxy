@@ -1,14 +1,11 @@
 """Article CRUD Tests for OXY API"""
 
-import pytest
 from datetime import datetime, timedelta, timezone
+
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from app.db.models import (
-    Article, ArticleStatus, Author, Category, Site, SiteStatus, Tag, User, UserRole
-)
-from app.core.security import get_password_hash
+from app.db.models import Article, ArticleStatus, Author, Category, Tag
 
 
 class TestArticleCRUD:
