@@ -1,14 +1,14 @@
 ﻿{
-    "frontend":  {
-                     "ProcessId":  13320,
-                     "CommandLine":  "D:\\project\\oxy\\oxy-nextjs-brand-integration\\node_modules\\.bin\\next.cmd dev",
-                     "OwnerPID":  20476,
-                     "StartTime":  "2026-12-19T20:49:37.1138224+06:00"
-                 },
     "backend":  {
-                    "ProcessId":  440,
+                    "ProcessId":  3392,
                     "CommandLine":  "D:\\project\\oxy\\services\\api\\.venv\\Scripts\\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000",
-                    "OwnerPID":  20476,
-                    "StartTime":  "2026-12-19T20:49:30.7215607+06:00"
-                }
+                    "OwnerPID":  13320,
+                    "StartTime":  "2026-12-19T21:10:39.9765967+06:00"
+                },
+    "frontend":  {
+                     "ProcessId":  22692,
+                     "CommandLine":  "D:\\project\\oxy\\oxy-nextjs-brand-integration\\node_modules\\.bin\\next.cmd dev",
+                     "OwnerPID":  13320,
+                     "StartTime":  "2026-12-19T21:10:44.3695866+06:00"
+                 }
 }

@@ -12,13 +12,15 @@
 # Error details
 
 ```
-Error: browserType.launch: Executable doesn't exist at C:\Users\windows11\AppData\Local\ms-playwright\webkit-2413\Playwright.exe
-╔════════════════════════════════════════════════════════════╗
-║ Looks like Playwright was just installed or updated.       ║
-║ Please run the following command to download new browsers: ║
-║                                                            ║
-║     npx playwright install                                 ║
-║                                                            ║
-║ <3 Playwright Team                                         ║
-╚════════════════════════════════════════════════════════════╝
+Error: browserType.launch: Host system is missing dependencies!
+
+Full list of missing libraries:
+    icuuc77.dll
+    icuin77.dll
+    icutu77.dll
+    jxl_cms.dll
+    libglesv2.dll
+    libsharpyuv.dll
+    libwebpdemux.dll
+
 ```

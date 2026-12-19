@@ -1,6 +1,6 @@
 "use client";
 
-import { AdminLayout } from "@/app/admin/layout";
+import AdminLayout from "@/app/admin/layout";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";

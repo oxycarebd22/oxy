@@ -12,13 +12,9 @@
 # Error details
 
 ```
-Error: browserType.launch: Executable doesn't exist at C:\Users\windows11\AppData\Local\ms-playwright\firefox-1589\firefox\firefox.exe
-╔════════════════════════════════════════════════════════════╗
-║ Looks like Playwright was just installed or updated.       ║
-║ Please run the following command to download new browsers: ║
-║                                                            ║
-║     npx playwright install                                 ║
-║                                                            ║
-║ <3 Playwright Team                                         ║
-╚════════════════════════════════════════════════════════════╝
+Error: browserType.launch: Host system is missing dependencies!
+
+Full list of missing libraries:
+    mozglue.dll
+
 ```

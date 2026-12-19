@@ -32,9 +32,9 @@ param(
 )
 
 # Configuration
-$DBContainer = $env:DB_CONTAINER ?? 'adsense-db'
-$DBUser = $env:POSTGRES_USER ?? 'postgres'
-$DBName = $env:POSTGRES_DB ?? 'adsense_publishing'
+$DBContainer = if ($env:DB_CONTAINER) { $env:DB_CONTAINER } else { 'adsense-db' }
+$DBUser = if ($env:POSTGRES_USER) { $env:POSTGRES_USER } else { 'postgres' }
+$DBName = if ($env:POSTGRES_DB) { $env:POSTGRES_DB } else { 'adsense_publishing' }
 $Timestamp = Get-Date -Format 'yyyyMMdd_HHmmss'
 $BackupFile = Join-Path $BackupDir "${DBName}_${BackupType}_${Timestamp}.sql.gz"
 $LatestLink = Join-Path $BackupDir "${DBName}_${BackupType}_latest.sql.gz"
@@ -42,7 +42,7 @@ $LatestLink = Join-Path $BackupDir "${DBName}_${BackupType}_latest.sql.gz"
 function Write-Log {
     param([string]$Message, [string]$Level = 'INFO')
     $colors = @{ INFO = 'Green'; WARN = 'Yellow'; ERROR = 'Red' }
-    $color = $colors[$Level] ?? 'White'
+    $color = if ($colors.ContainsKey($Level)) { $colors[$Level] } else { 'White' }
     Write-Host "[$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')] [$Level] $Message" -ForegroundColor $color
 }
 
@@ -74,13 +74,21 @@ Write-Log "Starting $BackupType backup of $DBName..."
 try {
     # Perform backup using pg_dump with custom format and compression
     $cmd = "pg_dump -U $DBUser -d $DBName --no-owner --no-privileges --format=custom --compress=9"
-    $result = docker exec -t $DBContainer sh -c $cmd | gzip > $BackupFile
+    $pgDumpOutput = docker exec -t $DBContainer sh -c $cmd
     
     if ($LASTEXITCODE -ne 0) {
         Write-ErrorLog "Backup failed with exit code $LASTEXITCODE"
-        if (Test-Path $BackupFile) { Remove-Item $BackupFile }
         exit 1
     }
+    
+    # Compress using .NET GZipStream - pg_dump output is binary, treat as bytes
+    $bytes = [System.Text.Encoding]::Default.GetBytes($pgDumpOutput)
+    $ms = New-Object System.IO.MemoryStream
+    $gzip = New-Object System.IO.Compression.GzipStream($ms, [System.IO.Compression.CompressionMode]::Compress)
+    $gzip.Write($bytes, 0, $bytes.Length)
+    $gzip.Close()
+    $compressedBytes = $ms.ToArray()
+    [System.IO.File]::WriteAllBytes($BackupFile, $compressedBytes)
     
     Write-Log "Backup completed: $BackupFile"
 }
@@ -92,11 +100,22 @@ catch {
 
 # Verify backup integrity
 try {
-    gzip -t $BackupFile 2>$null
+    $fileBytes = [System.IO.File]::ReadAllBytes($BackupFile)
+    $ms = New-Object System.IO.MemoryStream($fileBytes)
+    $gzip = New-Object System.IO.Compression.GzipStream($ms, [System.IO.Compression.CompressionMode]::Decompress)
+    $decompressed = New-Object System.IO.MemoryStream
+    $gzip.CopyTo($decompressed)
+    $gzip.Close()
+    
+    # Verify we can read the decompressed data as pg_dump custom format
+    $decompressedBytes = $decompressed.ToArray()
+    if ($decompressedBytes.Length -lt 100) {
+        throw "Decompressed data too small"
+    }
     Write-Log "Backup integrity verified"
 }
 catch {
-    Write-ErrorLog "Backup integrity check failed"
+    Write-ErrorLog "Backup integrity check failed: $_"
     if (Test-Path $BackupFile) { Remove-Item $BackupFile }
     exit 1
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { AdminLayout } from "@/app/admin/layout";
+import AdminLayout from "@/app/admin/layout";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Badge, StatusBadge } from "@/components/ui/Badge";

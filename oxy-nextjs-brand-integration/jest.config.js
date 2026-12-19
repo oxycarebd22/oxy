@@ -4,7 +4,16 @@ module.exports = {
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/src/$1",
   },
-  testPathIgnorePatterns: ["<rootDir>/.next/", "<rootDir>/node_modules/", "<rootDir>/e2e/"],
+  testPathIgnorePatterns: [
+    "e2e[\\\\/]"
+  ],
+  testMatch: [
+    "<rootDir>/src/**/*.test.{ts,tsx}"
+  ],
+  transformIgnorePatterns: [
+    "/node_modules/",
+    "e2e[\\\\/]"
+  ],
   transform: {
     "^.+\\.(ts|tsx)$": ["ts-jest", { tsconfig: "tsconfig.json" }],
   },
