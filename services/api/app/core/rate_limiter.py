@@ -14,10 +14,13 @@ def get_client_ip(request: Request) -> str:
     return get_remote_address(request)
 
 
+# Use Redis for production, memory for development
+storage_uri = settings.REDIS_URL if settings.REDIS_URL != "memory://" else "memory://"
+
 limiter = Limiter(
     key_func=get_client_ip,
-    default_limits=["1000/minute", "100/second"],
-    storage_uri=settings.REDIS_URL if hasattr(settings, "REDIS_URL") else "memory://",
+    default_limits=[settings.RATE_LIMIT_DEFAULT],
+    storage_uri=storage_uri,
 )
 
 
@@ -28,7 +31,7 @@ def setup_rate_limiting(app: FastAPI) -> None:
 
 
 # Rate limit decorators for specific endpoints
-login_rate_limit = limiter.limit("5/minute")
-register_rate_limit = limiter.limit("3/minute")
-api_rate_limit = limiter.limit("100/minute")
-admin_rate_limit = limiter.limit("200/minute")
+login_rate_limit = limiter.limit(settings.RATE_LIMIT_LOGIN)
+register_rate_limit = limiter.limit(settings.RATE_LIMIT_REGISTER)
+api_rate_limit = limiter.limit(settings.RATE_LIMIT_DEFAULT)
+admin_rate_limit = limiter.limit(settings.RATE_LIMIT_ADMIN)

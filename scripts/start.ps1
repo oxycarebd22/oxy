@@ -181,20 +181,22 @@ if ($overallSuccess) {
         }
         
         # Ensure PATH includes node_modules/.bin
-        $npmCmd = Join-Path $frontendDir "node_modules\.bin\npm.cmd"
-        if (-not (Test-Path $npmCmd)) {
-            $npmCmd = "npm"  # fallback to PATH
-        }
-        
         $envVars['PATH'] = "$frontendDir\node_modules\.bin;$($env:PATH)"
         
-        $frontendProcess = Start-ServiceProcess `
-            -ServiceName "frontend" `
-            -WorkingDirectory $frontendDir `
-            -Command $npmCmd `
-            -Arguments @("run", "dev") `
-            -LogFile (Join-Path $projectRoot "logs\frontend.log") `
-            -EnvironmentVariables $envVars
+        # Use full path to next.cmd for reliability on Windows
+        $nextCmd = Join-Path $frontendDir "node_modules\.bin\next.cmd"
+        if (-not (Test-Path $nextCmd)) {
+            Write-LauncherLog "next.cmd not found at $nextCmd" 'ERROR'
+            $overallSuccess = $false
+        } else {
+            $frontendProcess = Start-ServiceProcess `
+                -ServiceName "frontend" `
+                -WorkingDirectory $frontendDir `
+                -Command $nextCmd `
+                -Arguments @("dev") `
+                -LogFile (Join-Path $projectRoot "logs\frontend.log") `
+                -EnvironmentVariables $envVars
+        }
         
         if ($frontendProcess) {
             Write-LauncherLog "Frontend process started, waiting for availability..." 'INFO'

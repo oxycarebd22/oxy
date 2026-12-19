@@ -136,7 +136,15 @@ function Load-PidFile {
     if (Test-Path $script:PidFile) {
         try {
             $content = Get-Content $script:PidFile -Raw -ErrorAction Stop
-            return $content | ConvertFrom-Json -ErrorAction Stop
+            $obj = $content | ConvertFrom-Json -ErrorAction Stop
+            # Convert PSCustomObject to Hashtable for ContainsKey support
+            $hash = @{}
+            if ($obj) {
+                foreach ($prop in $obj.PSObject.Properties) {
+                    $hash[$prop.Name] = $prop.Value
+                }
+            }
+            return $hash
         } catch {
             Write-LauncherLog "Failed to load PID file: $_" 'WARN'
             return @{}
