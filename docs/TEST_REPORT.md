@@ -14,15 +14,16 @@
 
 | Result | Count |
 |--------|-------|
-| Passed | 103 |
+| Passed | 107 |
 | Failed | 0 |
 | Skipped | 1 |
-| Total | 104 |
+| Total | 108 |
 
-**Test files:** `tests/conftest.py`, `tests/test_articles.py`, `tests/test_auth.py`, `tests/test_categories_authors.py`, `tests/test_media_security.py`
+**Test files:** `tests/conftest.py`, `tests/test_articles.py`, `tests/test_auth.py`, `tests/test_categories_authors.py`, `tests/test_media_security.py`, `tests/test_public_api.py`
 
 **Notes:**
 - 1 skipped test is an expected conditional skip.
+- 4 new security regression tests added: path traversal storage safety (2), SVG rejection (1, updated from allowed→rejected), token blacklist rejection (1), logout blacklisting (1).
 - Warnings: asyncio loop scope default (pytest-asyncio config), pydantic placeholder secret warning (test .env), alembic path_separator deprecation, SAWarning transaction deassociation — none are failures.
 
 ---
@@ -72,6 +73,7 @@ Started backend (`uvicorn app.main:app --port 8000`) and frontend (`next dev --p
 | Contact submit | `POST /api/v1/contact` | 201 |
 | Admin login | `POST /api/v1/auth/login` (admin / ChangeMeLocalDev123!) | 200 tokens returned |
 | Protected profile | `GET /api/v1/auth/me` with Bearer token | 200 admin user |
+| Article page with tags | `GET http://127.0.0.1:3000/articles/practical-introduction-to-rag` | 200 (67 KB); Article JSON-LD renders `keywords`/`articleSection` — previously crashed with `TypeError: Cannot read properties of undefined (reading 'length')` |
 | Alembic | `alembic current` / `heads` | `65b50e2d1639` (head) |
 | Python imports | `import sqlalchemy, alembic, psycopg, pydantic_settings` | IMPORTS OK |
 | Launcher STATUS | `scripts/status.ps1 -Verbose` | DB running; backend/frontend correctly reported not running |

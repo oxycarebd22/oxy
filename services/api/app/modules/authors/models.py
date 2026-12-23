@@ -1,4 +1,4 @@
-from sqlalchemy import ForeignKey, Index, String, Text, UniqueConstraint
+from sqlalchemy import ForeignKey, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import TimestampMixin
@@ -9,7 +9,6 @@ class Author(Base, TimestampMixin):
     __tablename__ = "authors"
     __table_args__ = (
         UniqueConstraint("site_id", "slug", name="uq_authors_site_slug"),
-        Index("ix_authors_site_id", "site_id"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)

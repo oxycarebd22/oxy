@@ -15,6 +15,7 @@
 | Node.js | 18+ LTS | OpenJS.NodeJS.LTS |
 | Docker Desktop | Latest | Docker.DockerDesktop |
 | PostgreSQL | 15 | via Docker (`infra/docker-compose.yml`) |
+| Redis | 7 | via Docker (`infra/docker-compose.yml`) |
 
 ## Local Development (Launcher)
 
@@ -89,11 +90,67 @@ node ./node_modules/jest/bin/jest.js
 
 ## Docker
 
-Database via compose:
+Start all infrastructure (PostgreSQL + Redis):
 ```powershell
 docker compose -f infra/docker-compose.yml up -d
 ```
 Do **not** run `docker compose down -v` (destroys data).
+
+Redis is started automatically with the compose file. The backend connects via `REDIS_URL` (defaults to `memory://` for local dev; set to `redis://localhost:6379/0` in production). The health endpoint `GET /api/v1/health` reports `redis: ok` or `redis: unavailable`.
+
+### Database backup and restore
+
+Never run destructive operations against production data without explicit authorization.
+
+**Backup (PostgreSQL):**
+```powershell
+# Dump the production database
+docker exec adsense-db pg_dump -U postgres -d adsense_publishing > backups\adsense_publishing_$(Get-Date -Format "yyyyMMdd_HHmmss").sql
+```
+
+**Restore (PostgreSQL):**
+```powershell
+# Restore into the running container (review the dump first!)
+type backups\adsense_publishing_YYYYMMDD_HHMMSS.sql | docker exec -i adsense-db psql -U postgres -d adsense_publishing
+```
+
+**Media files backup:**
+```powershell
+# Media is stored under services/api/media (or MEDIA_ROOT)
+Copy-Item -Recurse services/api\media backups\media_$(Get-Date -Format "yyyyMMdd_HHmmss")
+```
+
+**Restore verification:** After a restore, run `python -m alembic current` to confirm the schema is at head, then `GET /api/v1/health` to confirm database connectivity.
+
+### Production Docker
+
+`infra/docker-compose.yml` defines both `db` (PostgreSQL 15) and `redis` (Redis 7) services. Override credentials via environment variables:
+- `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`
+- `REDIS_PORT` (default 6379)
+
+Bind the `db_data` volume to persistent storage in production. Do not mount host media directories into the container unless `MEDIA_ROOT` is configured accordingly.
+
+## Health checks
+
+- `GET /health` — lightweight liveness probe (`{"healthy": true}`)
+- `GET /api/v1/health` — readiness probe including PostgreSQL and Redis status
+
+## Production deployment (HTTPS and monitoring)
+
+- Run the backend behind a reverse proxy (nginx, Traefik, or cloud load balancer) terminating HTTPS.
+- Set `SECURE_HEADERS_ENABLED=true` and ensure cookies are marked `Secure` (`NODE_ENV=production` on frontend; `Secure` attribute set by middleware).
+- Set `APP_ENV=production` so `config.py` fails closed on weak/default credentials.
+- Restrict `CORS_ORIGINS` to production domains only.
+- Configure `REDIS_URL=redis://<redis-host>:6379/0` for distributed rate limiting and persistent token revocation.
+- Monitor: backend `/api/v1/health` endpoint, Redis `PING`, PostgreSQL `pg_isready`, and container restart counts.
+- Structured logging is emitted via `app.core.logging`; forward `logs/` to your log aggregation system.
+
+## Credential rotation plan
+
+1. Generate a new `APP_SECRET_KEY`: `python -c "import secrets; print(secrets.token_urlsafe(32))"`
+2. Rotate the database password: `ALTER USER postgres PASSWORD '...';` (then update `DATABASE_URL` and `POSTGRES_PASSWORD`)
+3. Redeploy with the new values; existing JWTs signed with the old key become invalid immediately.
+4. Blacklist any compromised tokens via the `/api/v1/auth/logout` endpoint or Redis directly.
 
 ## Production Checklist
 
@@ -115,6 +172,7 @@ Do **not** run `docker compose down -v` (destroys data).
 | Backend (FastAPI) | 8000 |
 | Frontend (Next.js) | 3000 |
 | PostgreSQL | 5432 |
+| Redis | 6379 |
 | API docs (Swagger) | 8000/docs |
 
 ## Safety Rules

@@ -30,31 +30,54 @@ None.
 
 **File:** `services/api/.env:4`  
 `DATABASE_URL="postgresql+psycopg://postgres:postgres@127.0.0.1:5432/adsense_publishing"`  
-Default `postgres:postgres` credentials. Config validator (`config.py:93`) emits a warning but does not block.  
+Default `postgres:postgres` credentials. Config validator (`app/core/config.py`) now emits a warning in development and **fails closed in production** via `validate_production_configuration` model validator.  
+**Status:** Mitigated for production (fail-closed); local dev unchanged to preserve connectivity to the running container.  
 **Risk:** Unauthorized database access if exposed.  
-**Remediation:** Replace with a strong, unique password; restrict database network access.
+**Remediation:** Replace with a strong, unique password; restrict database network access. See deployment guide credential rotation plan.
 
 ### M2. `.env` tracked in git with secrets
 
 **File:** `services/api/.env`  
-Contains `APP_SECRET_KEY` and `DATABASE_URL`. `.gitignore` excludes `.env` but the file is present in the working tree.  
+Contains `APP_SECRET_KEY` and `DATABASE_URL`. `.gitignore` excludes `.env` and the file is **not tracked** in Git (only `.env.example` files are versioned).  
+**Status:** No change needed — `.env` is correctly gitignored and absent from history.  
 **Risk:** Secret leakage if committed/pushed.  
-**Remediation:** Add `.env` to `.gitignore`, keep only `.env.example` in version control, never commit real secrets.
+**Remediation:** Keep `.env` out of version control; never commit real secrets.
 
 ### M3. In-memory token blacklist
 
-**File:** `services/api/app/core/security.py:16`  
-`_token_blacklist: Set[str] = set()`  
-Revoked JWTs are stored in-memory and lost on server restart; not shared across workers.  
-**Risk:** Revoked/stolen tokens remain valid until expiry after restart or across worker restarts.  
-**Remediation:** Back the blacklist with Redis (configured via `REDIS_URL`) with TTL; fall back to memory for single-process dev.
+**File:** `services/api/app/core/security.py`  
+**Status:** Fixed. Token blacklist now uses Redis (`client.setex` with TTL) for persistent, distributed revocation, with in-memory fallback when Redis is unavailable (`app/core/redis_client.py`). Blacklisted tokens survive restarts and are shared across workers when Redis is configured.
 
 ### M4. In-memory rate limiting
 
-**File:** `services/api/app/core/rate_limiter.py:18`  
-`storage_uri` defaults to `memory://` when `REDIS_URL` is `memory://`.  
-**Risk:** Rate limits (including login brute-force `5/minute`) reset on restart and are not shared across workers.  
-**Remediation:** Configure Redis and point `REDIS_URL` at it for any multi-worker/deployed environment.
+**File:** `services/api/app/core/rate_limiter.py`  
+**Status:** Mitigated. slowapi already supports Redis via `storage_uri`; setting `REDIS_URL=redis://...` enables distributed rate limiting. Falls back to `memory://` for single-process dev.
+
+---
+
+## Fixes Applied (Production Hardening)
+
+| Fix | File(s) | Severity |
+|-----|---------|----------|
+| Media upload path traversal | `services/api/app/modules/media/router.py` | Critical |
+| SVG uploads blocked (XSS prevention) | `services/api/app/modules/media/router.py` | High |
+| Unique UUID-prefixed storage keys | `services/api/app/modules/media/router.py` | High |
+| Open redirect on login `callbackUrl` | `oxy-nextjs-brand-integration/src/app/admin/login/page.tsx` | High |
+| Public demo credentials removed | `oxy-nextjs-brand-integration/src/app/admin/login/page.tsx` | High |
+| Config fail-closed in production | `services/api/app/core/config.py` | High |
+| Redis client + health checks | `services/api/app/core/redis_client.py` | High |
+| Persistent Redis token revocation | `services/api/app/core/security.py` | High |
+| Redis health in readiness probe | `services/api/app/modules/health/router.py` | Medium |
+| Redis added to docker-compose | `infra/docker-compose.yml` | Medium |
+| Security regression tests | `services/api/tests/test_media_security.py` | — |
+
+### Resolved findings detail
+
+**Path traversal (Critical):** `storage_key` was built from raw `file.filename`, allowing `../../` escapes. Fixed via `sanitize_filename()` (basename + reject path separators/null bytes) and UUID-prefixed keys. SVG MIME types removed from `ALLOWED_MIME_TYPES` to prevent SVG-based XSS.
+
+**Open redirect (High):** Login `callbackUrl` was passed directly to `router.push()`. Fixed with `isSafeRedirectUrl()` allowing only same-origin relative paths.
+
+**Demo credentials (High):** Login page displayed `admin / ChangeMeLocalDev123!`. Removed; replaced with a generic credential-rotation notice.
 
 ---
 

@@ -1,7 +1,7 @@
 import enum
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Index, Integer, String, Text, UniqueConstraint
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -23,11 +23,6 @@ class Article(Base, TimestampMixin):
     __tablename__ = "articles"
     __table_args__ = (
         UniqueConstraint("site_id", "slug", name="uq_articles_site_slug"),
-        Index("ix_articles_site_id", "site_id"),
-        Index("ix_articles_status", "status"),
-        Index("ix_articles_published_at", "published_at"),
-        Index("ix_articles_author_id", "author_id"),
-        Index("ix_articles_category_id", "category_id"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
@@ -87,7 +82,6 @@ class Article(Base, TimestampMixin):
 class ArticleRevision(Base, TimestampMixin):
     __tablename__ = "article_revisions"
     __table_args__ = (
-        Index("ix_article_revisions_article_id", "article_id"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
@@ -107,7 +101,6 @@ class Tag(Base, TimestampMixin):
     __tablename__ = "tags"
     __table_args__ = (
         UniqueConstraint("site_id", "slug", name="uq_tags_site_slug"),
-        Index("ix_tags_site_id", "site_id"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)

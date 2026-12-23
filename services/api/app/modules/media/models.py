@@ -1,6 +1,6 @@
 import enum
 
-from sqlalchemy import Boolean, ForeignKey, Index, Integer, String, Text
+from sqlalchemy import Boolean, ForeignKey, Integer, String, Text
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -19,9 +19,6 @@ class MediaType(str, enum.Enum):
 class Media(Base, TimestampMixin):
     __tablename__ = "media"
     __table_args__ = (
-        Index("ix_media_site_id", "site_id"),
-        Index("ix_media_article_id", "article_id"),
-        Index("ix_media_uploaded_by_id", "uploaded_by_id"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)

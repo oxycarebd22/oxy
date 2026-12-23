@@ -33,10 +33,10 @@ export function generateArticleJsonLd(article: ArticleDetail, site: Site) {
       "@type": "WebPage",
       "@id": articleUrl,
     },
-    ...(article.tags.length > 0 && {
+    ...((article.tags?.length ?? 0) > 0 && {
       keywords: article.tags.map((t) => t.name).join(", "),
     }),
-    ...(article.tags.length > 0 && {
+    ...((article.tags?.length ?? 0) > 0 && {
       articleSection: article.tags.map((t) => t.name),
     }),
   };

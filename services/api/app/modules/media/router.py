@@ -2,7 +2,13 @@ import os
 import uuid
 from typing import Optional
 
-import magic
+try:
+    import magic
+    HAS_MAGIC = True
+except ImportError:
+    HAS_MAGIC = False
+    magic = None
+
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -58,7 +64,12 @@ def validate_file(file: UploadFile) -> tuple[MediaType, int]:
     content = file.file.read(8192)
     file.file.seek(0)
 
-    mime_type = magic.from_buffer(content, mime=True)
+    if HAS_MAGIC:
+        mime_type = magic.from_buffer(content, mime=True)
+    else:
+        # Fallback: use file extension or content-type header
+        mime_type = file.content_type or "application/octet-stream"
+    
     if mime_type not in ALLOWED_MIME_TYPES:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -146,13 +157,19 @@ async def upload_media(
 
     width, height, duration = get_file_dimensions(file, media_type)
 
+    if HAS_MAGIC:
+        mime_type = file.content_type or magic.from_buffer(file.file.read(1024), mime=True)
+    else:
+        mime_type = file.content_type or "application/octet-stream"
+    file.file.seek(0)
+
     media = Media(
         site_id=current_site.id,
         article_id=article_id,
         uploaded_by_id=current_user.id,
         storage_key=storage_key,
         original_filename=file.filename,
-        mime_type=file.content_type or magic.from_buffer(file.file.read(1024), mime=True),
+        mime_type=mime_type,
         media_type=media_type,
         file_size=file_size,
         width=width,

@@ -1,32 +1,75 @@
 import os
 import platform
+import tempfile
 from collections.abc import Generator
+
+# Set test environment BEFORE any app imports
+os.environ.setdefault("APP_ENV", "test")
+os.environ.setdefault("APP_SECRET_KEY", "test-secret-key-for-automated-tests-only-32chars")
+os.environ.setdefault("REDIS_URL", "memory://")
+
+# Create a temporary SQLite database file for the test session
+_temp_db = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
+_temp_db.close()
+TEST_DB_URL = f"sqlite:///{_temp_db.name}"
+os.environ.setdefault("DATABASE_URL", TEST_DB_URL)
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, text
-from sqlalchemy.engine import make_url
+from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
-
-# Ensure settings load cleanly during test collection
-os.environ.setdefault("APP_ENV", "test")
-os.environ.setdefault("APP_SECRET_KEY", "test-secret-key-for-automated-tests-only-32chars")
-
-# Use localhost on Windows, host.docker.internal in Docker
-if platform.system() == "Windows":
-    TEST_DB_HOST = "localhost"
-else:
-    TEST_DB_HOST = "host.docker.internal"
-
-os.environ.setdefault(
-    "DATABASE_URL",
-    f"postgresql+psycopg://postgres:postgres@{TEST_DB_HOST}:5432/adsense_publishing_test",
-)
+from sqlalchemy.pool import StaticPool
 
 from app.core.config import settings  # noqa: E402
 from app.core.security import clear_token_blacklist, get_password_hash  # noqa: E402
 from app.db.session import get_db  # noqa: E402
 from app.main import app  # noqa: E402
+from app.db.session import Base
+from app.db.models import Author, Category, Site, SiteStatus, Tag, User, UserRole
+
+
+# Track if setup_database has run
+_setup_database_run = False
+
+
+@pytest.fixture(scope="session", autouse=True)
+def setup_database():
+    """Create database tables once per test session."""
+    global _setup_database_run
+    if _setup_database_run:
+        print("setup_database already run, skipping")
+        # Return a dummy engine
+        engine = create_engine(TEST_DB_URL, poolclass=StaticPool, connect_args={"check_same_thread": False})
+        yield engine
+        return
+    
+    _setup_database_run = True
+    print(f"Setting up database: {TEST_DB_URL}")
+    engine = create_engine(TEST_DB_URL, poolclass=StaticPool, connect_args={"check_same_thread": False})
+    
+    # Check if tables already exist
+    from sqlalchemy import inspect
+    inspector = inspect(engine)
+    tables = inspector.get_table_names()
+    print(f"Existing tables: {tables}")
+    
+    if not tables:
+        print("Creating tables...")
+        Base.metadata.create_all(bind=engine)
+        print("Tables created successfully")
+    else:
+        print("Tables already exist, skipping create_all")
+    
+    yield engine
+    print("Dropping tables...")
+    Base.metadata.drop_all(bind=engine)
+    engine.dispose()
+    
+    # Cleanup temp file
+    try:
+        os.unlink(_temp_db.name)
+    except OSError:
+        pass
 
 
 @pytest.fixture(autouse=True)
@@ -42,52 +85,24 @@ def _reset_rate_limiter():
     """Reset rate limiter storage before each test for isolation."""
     from app.core.rate_limiter import limiter
     if hasattr(limiter, '_storage') and limiter._storage:
-        limiter._storage.storage.clear()
+        storage = limiter._storage
+        # Handle both memory storage (has .storage dict) and Redis storage
+        if hasattr(storage, 'storage') and hasattr(storage.storage, 'clear'):
+            storage.storage.clear()
+        elif hasattr(storage, 'clear'):
+            storage.clear()
     yield
     if hasattr(limiter, '_storage') and limiter._storage:
-        limiter._storage.storage.clear()
-
-
-from app.db.models import Author, Category, Site, SiteStatus, Tag, User, UserRole
-
-
-def _ensure_test_database(test_url_str: str) -> None:
-    url = make_url(test_url_str)
-    db_name = url.database
-    admin_url = url.set(database="postgres")
-    admin_engine = create_engine(admin_url, isolation_level="AUTOCOMMIT")
-    with admin_engine.connect() as conn:
-        # Terminate existing connections to the test database
-        conn.execute(
-            text("""
-                SELECT pg_terminate_backend(pid)
-                FROM pg_stat_activity
-                WHERE datname = :name AND pid <> pg_backend_pid()
-            """),
-            {"name": db_name},
-        )
-        # Drop and recreate
-        conn.execute(text(f'DROP DATABASE IF EXISTS "{db_name}"'))
-        conn.execute(text(f'CREATE DATABASE "{db_name}"'))
-    admin_engine.dispose()
+        storage = limiter._storage
+        if hasattr(storage, 'storage') and hasattr(storage.storage, 'clear'):
+            storage.storage.clear()
+        elif hasattr(storage, 'clear'):
+            storage.clear()
 
 
 @pytest.fixture(scope="session")
-def test_engine():
-    _ensure_test_database(settings.DATABASE_URL)
-    engine = create_engine(settings.DATABASE_URL, pool_pre_ping=True)
-    # Use Alembic to create schema instead of Base.metadata.create_all
-    # to ensure all indexes match the migration
-    from alembic.config import Config
-
-    from alembic import command
-    alembic_cfg = Config("alembic.ini")
-    alembic_cfg.set_main_option("sqlalchemy.url", settings.DATABASE_URL)
-    command.upgrade(alembic_cfg, "head")
-    yield engine
-    # Clean up: drop all tables via alembic downgrade
-    command.downgrade(alembic_cfg, "base")
-    engine.dispose()
+def test_engine(setup_database):
+    yield setup_database
 
 
 @pytest.fixture()

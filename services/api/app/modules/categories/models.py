@@ -1,4 +1,4 @@
-from sqlalchemy import ForeignKey, Index, Integer, String, Text, UniqueConstraint
+from sqlalchemy import ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import TimestampMixin
@@ -9,8 +9,6 @@ class Category(Base, TimestampMixin):
     __tablename__ = "categories"
     __table_args__ = (
         UniqueConstraint("site_id", "slug", name="uq_categories_site_slug"),
-        Index("ix_categories_site_id", "site_id"),
-        Index("ix_categories_parent_id", "parent_id"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
