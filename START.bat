@@ -39,7 +39,7 @@ echo.
 REM Check PowerShell execution policy and run with bypass
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%PROJECT_ROOT%scripts\start.ps1"
 
-set EXIT_CODE=%ERRORLEVEL%
+set "EXIT_CODE=%ERRORLEVEL%"
 
 echo.
 if %EXIT_CODE% equ 0 (
